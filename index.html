@@ -3,7 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>KiraUbat Hospital - Penjejak Baki Ubat</title>
+    <meta name="theme-color" content="#115e59">
+    <link rel="manifest" href="manifest.json">
+    <title>KiraUbat Hospital - Penjejak Baki & Jadual Ubat</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -47,7 +49,6 @@
                 text-align: left;
             }
         }
-        /* Gaya khas semasa Cetak / Simpan PDF */
         @media print {
             header, nav, .no-print {
                 display: none !important;
@@ -71,7 +72,7 @@
 
     <!-- Pengepala Utama -->
     <header class="bg-teal-800 text-white shadow-sm sticky top-0 z-30 no-print">
-        <div class="max-w-2xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+        <div class="max-w-2xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2.5">
             <div class="flex items-center gap-3 min-w-0">
                 <div class="bg-white/15 p-2.5 rounded-xl shrink-0">
                     <i data-lucide="pill" class="w-6 h-6 text-teal-100"></i>
@@ -81,26 +82,36 @@
                     <p id="todayDateBadge" class="text-sm text-teal-100 truncate"></p>
                 </div>
             </div>
-            <button type="button" onclick="switchTab('farmasi')" class="bg-amber-400 hover:bg-amber-300 active:bg-amber-500 text-slate-950 text-sm font-extrabold px-3.5 py-2.5 rounded-xl shadow-sm flex items-center gap-1.5 transition shrink-0">
-                <i data-lucide="eye" class="w-4 h-4"></i>
-                <span>Tunjuk Dr</span>
-            </button>
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" id="undoBtn" onclick="undoLastAction()" class="hidden bg-white/15 hover:bg-white/25 text-white text-sm font-bold px-3 py-2.5 rounded-xl flex items-center gap-1 transition" title="Batalkan tindakan terakhir">
+                    <i data-lucide="undo-2" class="w-4 h-4"></i>
+                    <span>Undo</span>
+                </button>
+                <button type="button" onclick="switchTab('farmasi')" class="bg-amber-400 hover:bg-amber-300 active:bg-amber-500 text-slate-950 text-sm font-extrabold px-3.5 py-2.5 rounded-xl shadow-sm flex items-center gap-1.5 transition">
+                    <i data-lucide="eye" class="w-4 h-4"></i>
+                    <span>Tunjuk Dr</span>
+                </button>
+            </div>
         </div>
 
         <!-- Bar Tab Desktop / Tablet -->
         <div class="hidden sm:block bg-teal-900/60 border-t border-teal-700">
-            <div class="max-w-2xl mx-auto px-4 flex gap-2 py-2">
-                <button type="button" onclick="switchTab('senarai')" data-tab-btn="senarai" class="flex-1 py-2.5 px-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition">
+            <div class="max-w-2xl mx-auto px-4 grid grid-cols-4 gap-2 py-2">
+                <button type="button" onclick="switchTab('senarai')" data-tab-btn="senarai" class="py-2.5 px-2.5 rounded-xl text-sm font-bold flex items-center justify-center gap-1.5 transition">
                     <i data-lucide="list-checks" class="w-4 h-4"></i>
-                    <span>Senarai Ubat</span>
+                    <span>Senarai</span>
                 </button>
-                <button type="button" onclick="openNewMedForm()" data-tab-btn="tambah" class="flex-1 py-2.5 px-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition">
+                <button type="button" onclick="switchTab('kalender')" data-tab-btn="kalender" class="py-2.5 px-2.5 rounded-xl text-sm font-bold flex items-center justify-center gap-1.5 transition">
+                    <i data-lucide="calendar-days" class="w-4 h-4"></i>
+                    <span>Kalender</span>
+                </button>
+                <button type="button" onclick="openNewMedForm()" data-tab-btn="tambah" class="py-2.5 px-2.5 rounded-xl text-sm font-bold flex items-center justify-center gap-1.5 transition">
                     <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                    <span id="desktopTabAddLabel">Tambah Ubat</span>
+                    <span id="desktopTabAddLabel">Tambah</span>
                 </button>
-                <button type="button" onclick="switchTab('farmasi')" data-tab-btn="farmasi" class="flex-1 py-2.5 px-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition">
+                <button type="button" onclick="switchTab('farmasi')" data-tab-btn="farmasi" class="py-2.5 px-2.5 rounded-xl text-sm font-bold flex items-center justify-center gap-1.5 transition">
                     <i data-lucide="stethoscope" class="w-4 h-4"></i>
-                    <span>Tunjuk Dr & Eksport</span>
+                    <span>Tunjuk Dr</span>
                 </button>
             </div>
         </div>
@@ -113,7 +124,7 @@
     <main class="flex-grow max-w-2xl w-full mx-auto px-4 pt-4 space-y-4">
 
         <!-- ==========================================
-             TAB 1: SENARAI UBAT HARIAN
+             TAB 1: SENARAI UBAT HARIAN (HUD)
              ========================================== -->
         <section id="tab-senarai" class="tab-panel space-y-4">
             <!-- Kad Status Ringkas -->
@@ -139,9 +150,9 @@
             <div class="flex flex-col sm:flex-row gap-2.5">
                 <div class="relative flex-grow">
                     <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                    <input type="text" id="searchInput" oninput="renderMedList()" placeholder="Cari nama ubat atau sakit..." class="w-full pl-11 pr-4 py-3 bg-white border border-slate-300 rounded-xl text-base focus:outline-none focus:ring-2 focus:ring-teal-600">
+                    <input type="text" id="searchInput" oninput="saveUiState(); renderMedList();" placeholder="Cari nama ubat, insulin atau sakit..." class="w-full pl-11 pr-4 py-3 bg-white border border-slate-300 rounded-xl text-base focus:outline-none focus:ring-2 focus:ring-teal-600">
                 </div>
-                <select id="filterStatus" onchange="renderMedList()" class="bg-white border border-slate-300 rounded-xl px-3.5 py-3 text-base font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600">
+                <select id="filterStatus" onchange="saveUiState(); renderMedList();" class="bg-white border border-slate-300 rounded-xl px-3.5 py-3 text-base font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600">
                     <option value="all">Semua Ubat</option>
                     <option value="low">Stok Sikit (&le;7 Hari)</option>
                     <option value="tca">Tak Cukup Sebelum TCA</option>
@@ -153,14 +164,56 @@
         </section>
 
         <!-- ==========================================
-             TAB 2: BORANG TAMBAH / EDIT UBAT TERPERINCI
+             TAB 2: KALENDER REKOD MAKAN & MISS
+             ========================================== -->
+        <section id="tab-kalender" class="tab-panel hidden space-y-4">
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-lg font-extrabold text-slate-950">Kalender Rekod Ubat</h2>
+                        <p class="text-sm text-slate-600">Semak hari dah makan, terlepas (miss), atau ubat mana belum diambil</p>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="changeCalendarMonth(-1)" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800" aria-label="Bulan lepas">
+                            <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                        </button>
+                        <button type="button" onclick="changeCalendarMonth(1)" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800" aria-label="Bulan depan">
+                            <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between">
+                    <h3 id="calendarMonthTitle" class="text-base font-extrabold text-teal-900"></h3>
+                    <div class="flex items-center gap-3 text-xs font-bold">
+                        <span class="flex items-center gap-1 text-emerald-800"><span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span> Lengkap</span>
+                        <span class="flex items-center gap-1 text-amber-800"><span class="w-3 h-3 rounded-full bg-amber-400 inline-block"></span> Separa</span>
+                        <span class="flex items-center gap-1 text-red-800"><span class="w-3 h-3 rounded-full bg-red-500 inline-block"></span> Miss</span>
+                    </div>
+                </div>
+
+                <!-- Hari Minggu - Sabtu -->
+                <div class="grid grid-cols-7 gap-1 text-center text-xs font-extrabold text-slate-500">
+                    <div>Ahd</div><div>Isn</div><div>Sel</div><div>Rab</div><div>Kha</div><div>Jum</div><div>Sab</div>
+                </div>
+
+                <!-- Grid Tarikh -->
+                <div id="calendarGrid" class="grid grid-cols-7 gap-1.5"></div>
+            </div>
+
+            <!-- Butiran Ubat Pada Tarikh Dipilih -->
+            <div id="calendarDayDetail" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3"></div>
+        </section>
+
+        <!-- ==========================================
+             TAB 3: BORANG TAMBAH / EDIT UBAT TERPERINCI
              ========================================== -->
         <section id="tab-tambah" class="tab-panel hidden">
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
                 <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
                     <div>
                         <h2 id="formHeaderTitle" class="text-lg font-extrabold text-slate-900">Tambah Ubat Baru</h2>
-                        <p class="text-sm text-slate-600">Isi ikut label ubat hospital</p>
+                        <p class="text-sm text-slate-600">Termasuk pil, cecair, inhaler & ubat insulin</p>
                     </div>
                     <button type="button" onclick="cancelEdit()" class="text-sm font-bold text-slate-600 hover:text-slate-900 px-3 py-2 rounded-xl border border-slate-300 bg-white">
                         Batal
@@ -170,23 +223,23 @@
                 <form id="medForm" onsubmit="handleFormSubmit(event)" class="p-5 space-y-5">
                     <input type="hidden" id="editMedId" value="">
 
-                    <!-- Maklumat Asas Ubat -->
                     <div class="space-y-4">
                         <div>
                             <label for="medName" class="block text-base font-bold text-slate-800 mb-1.5">Nama Ubat & Kekuatan (Wajib) *</label>
-                            <input type="text" id="medName" required placeholder="Cth: Metformin 500mg / Amlodipine 10mg" class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600">
+                            <input type="text" id="medName" required placeholder="Cth: Metformin 500mg / Insulatard / NovoRapid" class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600">
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <label for="medAlias" class="block text-base font-bold text-slate-800 mb-1.5">Kegunaan / Sakit</label>
-                                <input type="text" id="medAlias" placeholder="Cth: Kencing Manis / Darah Tinggi" class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600">
+                                <input type="text" id="medAlias" placeholder="Cth: Kencing Manis / Insulin Malam" class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600">
                             </div>
                             <div>
                                 <label for="medUnit" class="block text-base font-bold text-slate-800 mb-1.5">Bentuk / Unit Ubat</label>
                                 <select id="medUnit" onchange="updateLivePreview()" class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-base font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600">
                                     <option value="biji" selected>Biji (Tablet / Pil)</option>
+                                    <option value="unit">unit (Insulin / IU)</option>
                                     <option value="kapsul">Kapsul</option>
-                                    <option value="ml">ml (Cecair / Sirap)</option>
+                                    <option value="ml">ml (Cecair / Sirap / Pen)</option>
                                     <option value="sachet">Sachet / Paket</option>
                                     <option value="titis">Titis (Mata / Telinga)</option>
                                     <option value="pam">Pam / Puff (Inhaler)</option>
@@ -209,28 +262,20 @@
                     <div id="autoCalcFields" class="space-y-4">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <label for="initialQty" class="block text-base font-bold text-slate-800 mb-1.5">Jumlah Diterima</label>
-                                <input type="number" id="initialQty" min="1" step="0.5" placeholder="Cth: 90" oninput="updateLivePreview()" class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600">
+                                <label for="initialQty" class="block text-base font-bold text-slate-800 mb-1.5">Jumlah Diterima (Biji / Unit / ml)</label>
+                                <input type="number" id="initialQty" min="0.5" step="0.5" placeholder="Cth: 90 atau 300 (insulin)" oninput="updateLivePreview()" class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600">
                             </div>
                             <div>
-                                <label for="startDate" class="block text-base font-bold text-slate-800 mb-1.5">Tarikh Mula Makan</label>
+                                <label for="startDate" class="block text-base font-bold text-slate-800 mb-1.5">Tarikh Mula Guna</label>
                                 <input type="date" id="startDate" onchange="updateLivePreview()" class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600">
                             </div>
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <label for="dosePerTake" class="block text-base font-bold text-slate-800 mb-1.5">Dos Sekali Ambil</label>
-                                <select id="dosePerTake" onchange="updateLivePreview()" class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600">
-                                    <option value="0.25">¼ (0.25)</option>
-                                    <option value="0.5">½ (0.5)</option>
-                                    <option value="1" selected>1</option>
-                                    <option value="1.5">1½ (1.5)</option>
-                                    <option value="2">2</option>
-                                    <option value="3">3</option>
-                                    <option value="5">5</option>
-                                    <option value="10">10</option>
-                                </select>
+                                <label for="dosePerTake" class="block text-base font-bold text-slate-800 mb-1.5">Dos Sekali Ambil / Cucuk</label>
+                                <input type="number" id="dosePerTake" min="0.25" step="0.25" value="1" oninput="updateLivePreview()" class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600">
+                                <span class="text-xs text-slate-500 mt-1 block">Cth: 1 (biji) atau 10 / 12 (unit insulin)</span>
                             </div>
                             <div>
                                 <label for="timesPerDay" class="block text-base font-bold text-slate-800 mb-1.5">Kekerapan Sehari</label>
@@ -239,7 +284,7 @@
                                     <option value="2">2 kali sehari (BD)</option>
                                     <option value="3">3 kali sehari (TDS)</option>
                                     <option value="4">4 kali sehari (QID)</option>
-                                    <option value="0.5">Selang sehari (EOD)</option>
+                                    <option value="0.5">1 dos setiap 2 hari (Selang sehari)</option>
                                 </select>
                             </div>
                         </div>
@@ -249,21 +294,21 @@
                     <div id="manualCalcFields" class="hidden space-y-4">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <label for="manualStripCount" class="block text-base font-bold text-slate-800 mb-1.5">Bilangan Papan Penuh</label>
+                                <label for="manualStripCount" class="block text-base font-bold text-slate-800 mb-1.5">Bilangan Papan / Pen Penuh</label>
                                 <input type="number" id="manualStripCount" min="0" value="0" oninput="updateLivePreview()" class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600">
                             </div>
                             <div>
-                                <label for="pillsPerStrip" class="block text-base font-bold text-slate-800 mb-1.5">Kuantiti Sepapan</label>
+                                <label for="pillsPerStrip" class="block text-base font-bold text-slate-800 mb-1.5">Kuantiti Sepapan / Sekali Pen</label>
                                 <input type="number" id="pillsPerStrip" min="1" value="10" oninput="updateLivePreview()" class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600">
                             </div>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <label for="manualLoosePills" class="block text-base font-bold text-slate-800 mb-1.5">Baki Lerai / Botol</label>
+                                <label for="manualLoosePills" class="block text-base font-bold text-slate-800 mb-1.5">Baki Lerai / Baki Unit Semasa</label>
                                 <input type="number" id="manualLoosePills" min="0" step="0.5" value="0" oninput="updateLivePreview()" class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600">
                             </div>
                             <div>
-                                <label for="manualDailyDose" class="block text-base font-bold text-slate-800 mb-1.5">Jumlah Makan Sehari</label>
+                                <label for="manualDailyDose" class="block text-base font-bold text-slate-800 mb-1.5">Jumlah Guna Sehari</label>
                                 <input type="number" id="manualDailyDose" min="0.25" step="0.25" value="1" oninput="updateLivePreview()" class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600">
                             </div>
                         </div>
@@ -271,7 +316,7 @@
 
                     <!-- Jadual Waktu Makan & Arahan -->
                     <div class="space-y-3 pt-1">
-                        <span class="block text-base font-bold text-slate-800">Waktu Makan (Pilihan)</span>
+                        <span class="block text-base font-bold text-slate-800">Waktu Makan / Cucuk (Pilihan)</span>
                         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
                             <label class="flex items-center gap-2 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 cursor-pointer font-semibold text-sm">
                                 <input type="checkbox" name="medTime" value="Pagi" class="w-4 h-4 accent-teal-700">
@@ -293,18 +338,19 @@
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
                             <div>
-                                <label for="mealTiming" class="block text-base font-bold text-slate-800 mb-1.5">Arahan Makan</label>
+                                <label for="mealTiming" class="block text-base font-bold text-slate-800 mb-1.5">Arahan Khusus</label>
                                 <select id="mealTiming" class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600">
                                     <option value="">Tiada arahan khusus</option>
                                     <option value="Selepas makan">Selepas makan</option>
                                     <option value="Sebelum makan">Sebelum makan</option>
                                     <option value="Sebelum tidur">Sebelum tidur</option>
+                                    <option value="Cucuk subkutaneus (paha/perut)">Cucuk subkutaneus (paha/perut)</option>
                                     <option value="Bila perlu sahaja (PRN)">Bila perlu sahaja (PRN)</option>
                                 </select>
                             </div>
                             <div>
                                 <label for="medNotes" class="block text-base font-bold text-slate-800 mb-1.5">Nota Tambahan</label>
-                                <input type="text" id="medNotes" placeholder="Cth: Papan warna biru / jangan belah" class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600">
+                                <input type="text" id="medNotes" placeholder="Cth: Simpan peti sejuk / tukar jarum baru" class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600">
                             </div>
                         </div>
                     </div>
@@ -322,10 +368,9 @@
         </section>
 
         <!-- ==========================================
-             TAB 3: PAPARAN TUNJUK DOKTOR / FARMASI & EKSPORT
+             TAB 4: PAPARAN TUNJUK DOKTOR / FARMASI & EKSPORT
              ========================================== -->
         <section id="tab-farmasi" class="tab-panel hidden space-y-4">
-            <!-- Tetapan Tarikh TCA -->
             <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3 no-print">
                 <label for="tcaDateInput" class="block text-base font-extrabold text-slate-900 flex items-center gap-2">
                     <i data-lucide="calendar-clock" class="w-5 h-5 text-blue-700"></i>
@@ -335,7 +380,6 @@
                 <div id="tcaAlertBox" class="hidden p-4 rounded-xl text-base font-bold"></div>
             </div>
 
-            <!-- KAD BESAR KHAS TUNJUK DOKTOR / KAUNTER FARMASI -->
             <div class="bg-white rounded-2xl p-5 shadow-sm border-2 border-teal-700 space-y-4 print-card">
                 <div class="border-b border-slate-200 pb-3 flex flex-wrap items-center justify-between gap-2">
                     <div>
@@ -348,10 +392,8 @@
                     </div>
                 </div>
 
-                <!-- Jadual / Kad Besar Mudah Baca Tanpa Zoom -->
                 <div id="doctorSummaryList" class="space-y-3"></div>
 
-                <!-- Butang Eksport & Kongsi -->
                 <div class="pt-2 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-2.5 no-print">
                     <button type="button" onclick="copyPharmacyReport()" class="bg-teal-700 hover:bg-teal-800 text-white font-bold text-base py-3 px-4 rounded-xl flex items-center justify-center gap-2 shadow-sm transition">
                         <i data-lucide="clipboard-copy" class="w-5 h-5"></i>
@@ -370,21 +412,28 @@
 
             <!-- Sandaran Data -->
             <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3 no-print">
-                <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
-                    <i data-lucide="database" class="w-5 h-5 text-slate-600"></i>
-                    <span>Simpan & Pulih Rekod (Fail Sandaran)</span>
-                </h3>
-                <p class="text-sm text-slate-600">Muat turun fail sandaran supaya data ubat selamat jika tukar telefon atau bersihkan pelayar.</p>
-                <div class="grid grid-cols-2 gap-3">
-                    <button type="button" onclick="exportBackup()" class="bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold text-base py-3 px-3 rounded-xl flex items-center justify-center gap-2">
-                        <i data-lucide="download" class="w-5 h-5"></i>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                        <i data-lucide="database" class="w-5 h-5 text-slate-600"></i>
+                        <span>Simpan & Pulih Rekod</span>
+                    </h3>
+                    <span id="lastBackupLabel" class="text-xs font-bold text-slate-500"></span>
+                </div>
+                <p class="text-sm text-slate-600">Muat turun fail sandaran supaya rekod ubat & kalender tidak hilang.</p>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                    <button type="button" onclick="exportBackup()" class="bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold text-sm sm:text-base py-3 px-3 rounded-xl flex items-center justify-center gap-2">
+                        <i data-lucide="download" class="w-4 h-4"></i>
                         <span>Simpan Fail</span>
                     </button>
-                    <label class="bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold text-base py-3 px-3 rounded-xl flex items-center justify-center gap-2 cursor-pointer">
-                        <i data-lucide="upload" class="w-5 h-5"></i>
+                    <label class="bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold text-sm sm:text-base py-3 px-3 rounded-xl flex items-center justify-center gap-2 cursor-pointer">
+                        <i data-lucide="upload" class="w-4 h-4"></i>
                         <span>Pulih Fail</span>
                         <input type="file" accept=".json" onchange="importBackup(event)" class="hidden">
                     </label>
+                    <button type="button" onclick="resetAllData()" class="col-span-2 sm:col-span-1 bg-red-50 hover:bg-red-100 text-red-800 font-bold text-sm sm:text-base py-3 px-3 rounded-xl flex items-center justify-center gap-2">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        <span>Reset Semua</span>
+                    </button>
                 </div>
             </div>
         </section>
@@ -393,43 +442,68 @@
 
     <!-- Navigasi Bawah Khas Telefon -->
     <nav aria-label="Navigasi utama" class="sm:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-300 shadow-lg z-30 no-print">
-        <div class="grid grid-cols-3">
-            <button type="button" onclick="switchTab('senarai')" data-tab-btn="senarai" class="py-2.5 flex flex-col items-center justify-center gap-1 text-xs font-bold transition">
-                <i data-lucide="list-checks" class="w-6 h-6"></i>
-                <span>Senarai Ubat</span>
+        <div class="grid grid-cols-4">
+            <button type="button" onclick="switchTab('senarai')" data-tab-btn="senarai" class="py-2.5 flex flex-col items-center justify-center gap-1 text-[11px] font-bold transition">
+                <i data-lucide="list-checks" class="w-5 h-5"></i>
+                <span>Senarai</span>
             </button>
-            <button type="button" onclick="openNewMedForm()" data-tab-btn="tambah" class="py-2.5 flex flex-col items-center justify-center gap-1 text-xs font-bold transition">
-                <i data-lucide="plus-circle" class="w-6 h-6"></i>
+            <button type="button" onclick="switchTab('kalender')" data-tab-btn="kalender" class="py-2.5 flex flex-col items-center justify-center gap-1 text-[11px] font-bold transition">
+                <i data-lucide="calendar-days" class="w-5 h-5"></i>
+                <span>Kalender</span>
+            </button>
+            <button type="button" onclick="openNewMedForm()" data-tab-btn="tambah" class="py-2.5 flex flex-col items-center justify-center gap-1 text-[11px] font-bold transition">
+                <i data-lucide="plus-circle" class="w-5 h-5"></i>
                 <span>Tambah</span>
             </button>
-            <button type="button" onclick="switchTab('farmasi')" data-tab-btn="farmasi" class="py-2.5 flex flex-col items-center justify-center gap-1 text-xs font-bold transition">
-                <i data-lucide="stethoscope" class="w-6 h-6"></i>
+            <button type="button" onclick="switchTab('farmasi')" data-tab-btn="farmasi" class="py-2.5 flex flex-col items-center justify-center gap-1 text-[11px] font-bold transition">
+                <i data-lucide="stethoscope" class="w-5 h-5"></i>
                 <span>Tunjuk Dr</span>
             </button>
         </div>
     </nav>
 
     <script>
-        const STORAGE_KEY_MEDS = 'kiraubat_meds_v3';
-        const STORAGE_KEY_TCA = 'kiraubat_tca_v3';
+        const STORAGE_KEY_MEDS = 'kiraubat_meds_v4';
+        const STORAGE_KEY_TCA = 'kiraubat_tca_v4';
+        const STORAGE_KEY_LOGS = 'kiraubat_logs_v4';
+        const STORAGE_KEY_BACKUP = 'kiraubat_last_backup_v4';
+        const STORAGE_KEY_UI = 'kiraubat_ui_v4';
 
         let meds = [];
+        let doseLogs = {}; // { 'YYYY-MM-DD': { [medId]: [ { timeLabel, amount, at } ] } }
         let currentCalcMode = 'auto';
+        let selectedCalendarDate = '';
+        let calendarViewYear = new Date().getFullYear();
+        let calendarViewMonth = new Date().getMonth();
+        let lastSnapshot = null;
 
         document.addEventListener('DOMContentLoaded', () => {
             loadData();
             setTodayHeader();
+            selectedCalendarDate = getTodayLocalISO();
             document.getElementById('startDate').value = getTodayLocalISO();
-            switchTab('senarai');
+            const ui = loadUiState();
+            switchTab(ui.activeTab || 'senarai', false);
             renderAll();
+            registerServiceWorker();
             lucide.createIcons();
         });
 
+        function registerServiceWorker() {
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('sw.js').catch(() => {});
+            }
+        }
+
         function getTodayLocalISO() {
             const now = new Date();
-            const y = now.getFullYear();
-            const m = String(now.getMonth() + 1).padStart(2, '0');
-            const d = String(now.getDate()).padStart(2, '0');
+            return toLocalISO(now);
+        }
+
+        function toLocalISO(dt) {
+            const y = dt.getFullYear();
+            const m = String(dt.getMonth() + 1).padStart(2, '0');
+            const d = String(dt.getDate()).padStart(2, '0');
             return `${y}-${m}-${d}`;
         }
 
@@ -472,19 +546,67 @@
             });
         }
 
+        function loadUiState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_UI);
+                const parsed = raw ? JSON.parse(raw) : {};
+                if (parsed.search) document.getElementById('searchInput').value = parsed.search;
+                if (parsed.filter) document.getElementById('filterStatus').value = parsed.filter;
+                return parsed;
+            } catch {
+                return {};
+            }
+        }
+
+        function saveUiState(activeTab = null) {
+            try {
+                const prev = JSON.parse(localStorage.getItem(STORAGE_KEY_UI) || '{}');
+                const next = {
+                    activeTab: activeTab || prev.activeTab || 'senarai',
+                    search: document.getElementById('searchInput').value || '',
+                    filter: document.getElementById('filterStatus').value || 'all'
+                };
+                localStorage.setItem(STORAGE_KEY_UI, JSON.stringify(next));
+            } catch {}
+        }
+
         function loadData() {
             try {
-                const rawMeds = localStorage.getItem(STORAGE_KEY_MEDS) || localStorage.getItem('kiraubat_meds_v2');
+                const rawMeds = localStorage.getItem(STORAGE_KEY_MEDS) || localStorage.getItem('kiraubat_meds_v3');
                 meds = rawMeds ? JSON.parse(rawMeds) : [];
-                const savedTca = localStorage.getItem(STORAGE_KEY_TCA) || localStorage.getItem('kiraubat_tca_v2') || '';
+                const rawLogs = localStorage.getItem(STORAGE_KEY_LOGS);
+                doseLogs = rawLogs ? JSON.parse(rawLogs) : {};
+                const savedTca = localStorage.getItem(STORAGE_KEY_TCA) || localStorage.getItem('kiraubat_tca_v3') || '';
                 document.getElementById('tcaDateInput').value = savedTca;
-            } catch (e) {
+            } catch {
                 meds = [];
+                doseLogs = {};
             }
         }
 
         function saveData() {
             localStorage.setItem(STORAGE_KEY_MEDS, JSON.stringify(meds));
+            localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(doseLogs));
+        }
+
+        function pushUndoSnapshot() {
+            lastSnapshot = {
+                meds: JSON.parse(JSON.stringify(meds)),
+                doseLogs: JSON.parse(JSON.stringify(doseLogs))
+            };
+            const btn = document.getElementById('undoBtn');
+            if (btn) btn.classList.remove('hidden');
+        }
+
+        function undoLastAction() {
+            if (!lastSnapshot) return;
+            meds = lastSnapshot.meds;
+            doseLogs = lastSnapshot.doseLogs;
+            lastSnapshot = null;
+            document.getElementById('undoBtn').classList.add('hidden');
+            saveData();
+            renderAll();
+            showToast('Tindakan terakhir dibatalkan.');
         }
 
         function getDaysUntilTca() {
@@ -496,8 +618,9 @@
             return Math.ceil((tcaDate - today) / (1000 * 60 * 60 * 24));
         }
 
-        function switchTab(tabName) {
-            ['senarai', 'tambah', 'farmasi'].forEach(name => {
+        function switchTab(tabName, scroll = true) {
+            saveUiState(tabName);
+            ['senarai', 'kalender', 'tambah', 'farmasi'].forEach(name => {
                 const panel = document.getElementById(`tab-${name}`);
                 if (panel) panel.classList.toggle('hidden', name !== tabName);
             });
@@ -506,19 +629,22 @@
                 const isTarget = btn.getAttribute('data-tab-btn') === tabName;
                 if (btn.closest('header')) {
                     btn.className = isTarget
-                        ? 'flex-1 py-2.5 px-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 bg-white text-teal-950 shadow-sm transition'
-                        : 'flex-1 py-2.5 px-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 text-teal-100 hover:bg-teal-800 transition';
+                        ? 'py-2.5 px-2.5 rounded-xl text-sm font-bold flex items-center justify-center gap-1.5 bg-white text-teal-950 shadow-sm transition'
+                        : 'py-2.5 px-2.5 rounded-xl text-sm font-bold flex items-center justify-center gap-1.5 text-teal-100 hover:bg-teal-800 transition';
                 } else {
                     btn.className = isTarget
-                        ? 'py-2.5 flex flex-col items-center justify-center gap-1 text-xs font-extrabold text-teal-800 bg-teal-50 transition'
-                        : 'py-2.5 flex flex-col items-center justify-center gap-1 text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+                        ? 'py-2.5 flex flex-col items-center justify-center gap-1 text-[11px] font-extrabold text-teal-800 bg-teal-50 transition'
+                        : 'py-2.5 flex flex-col items-center justify-center gap-1 text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition';
                 }
             });
 
             if (tabName === 'farmasi') {
                 renderDoctorSummary();
+                updateLastBackupLabel();
+            } else if (tabName === 'kalender') {
+                renderCalendar();
             }
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         function setCalcMode(mode) {
@@ -542,6 +668,15 @@
             updateLivePreview();
         }
 
+        function formatFrequencyLabel(timesPerDay, dosePerTake, unit) {
+            const freq = Number(timesPerDay) || 1;
+            if (freq === 0.5) {
+                return `${dosePerTake} ${unit} setiap 2 hari`;
+            }
+            const daily = Number((Number(dosePerTake) * freq).toFixed(2));
+            return `${daily} ${unit} / hari`;
+        }
+
         function calculateMedStatus(med) {
             const now = new Date();
             const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -549,6 +684,7 @@
             const unit = med.unit || 'biji';
 
             let remaining = 0;
+            let initialTotal = Number(med.initialTotal) || 0;
             let dailyDose = 1;
             let dosePerTake = Number(med.dosePerTake) || 1;
 
@@ -556,11 +692,13 @@
                 const baseStock = Number(med.manualTotal) || 0;
                 dailyDose = Number(med.dailyDose) || 1;
                 dosePerTake = dailyDose;
+                if (!initialTotal) initialTotal = Math.max(baseStock, 1);
                 const recordedDate = parseLocalDate(med.updatedAt || getTodayLocalISO());
                 const daysSinceUpdate = recordedDate ? Math.max(0, Math.floor((today - recordedDate) / msPerDay)) : 0;
                 remaining = Math.max(0, Number((baseStock - (daysSinceUpdate * dailyDose)).toFixed(2)));
             } else {
                 const initialQty = Number(med.initialQty) || 0;
+                if (!initialTotal) initialTotal = Math.max(initialQty, 1);
                 const timesPerDay = Number(med.timesPerDay) || 1;
                 dailyDose = Number((dosePerTake * timesPerDay).toFixed(2));
                 const start = parseLocalDate(med.startDate);
@@ -570,8 +708,9 @@
 
             const daysLeft = dailyDose > 0 ? Math.floor(remaining / dailyDose) : 0;
             const runOutDate = addDaysToDate(today, daysLeft);
+            const pctLeft = Math.max(0, Math.min(100, Math.round((remaining / Math.max(initialTotal, 1)) * 100)));
 
-            return { remaining, dailyDose, dosePerTake, daysLeft, runOutDate, unit };
+            return { remaining, initialTotal, dailyDose, dosePerTake, daysLeft, runOutDate, unit, pctLeft };
         }
 
         function updateLivePreview() {
@@ -581,15 +720,16 @@
             if (currentCalcMode === 'auto') {
                 const initialQty = Number(document.getElementById('initialQty').value);
                 const startDate = document.getElementById('startDate').value;
-                const dosePerTake = Number(document.getElementById('dosePerTake').value);
-                const timesPerDay = Number(document.getElementById('timesPerDay').value);
+                const dosePerTake = Number(document.getElementById('dosePerTake').value) || 1;
+                const timesPerDay = Number(document.getElementById('timesPerDay').value) || 1;
 
                 if (!initialQty || !startDate) {
                     box.textContent = 'Masukkan jumlah diterima & tarikh mula untuk lihat anggaran baki.';
                     return;
                 }
                 const st = calculateMedStatus({ mode: 'auto', initialQty, startDate, dosePerTake, timesPerDay, unit });
-                box.innerHTML = `Kadar ambil: <strong>${st.dailyDose} ${unit}/hari</strong> &bull; Baki hari ini: <strong>${st.remaining} ${unit}</strong> (cukup <strong>${st.daysLeft} hari</strong>, hingga ${formatDateObj(st.runOutDate)}).`;
+                const freqText = formatFrequencyLabel(timesPerDay, dosePerTake, unit);
+                box.innerHTML = `Kadar: <strong>${freqText}</strong> &bull; Baki hari ini: <strong>${st.remaining} ${unit}</strong> (cukup <strong>${st.daysLeft} hari</strong>, hingga ${formatDateObj(st.runOutDate)}).`;
             } else {
                 const strips = Number(document.getElementById('manualStripCount').value) || 0;
                 const perStrip = Number(document.getElementById('pillsPerStrip').value) || 0;
@@ -611,11 +751,20 @@
             });
         }
 
+        function getCurrentPeriodSlot() {
+            const hour = new Date().getHours();
+            if (hour >= 5 && hour < 12) return 'Pagi';
+            if (hour >= 12 && hour < 15) return 'Tengah Hari';
+            if (hour >= 15 && hour < 19) return 'Petang';
+            return 'Malam';
+        }
+
         function openNewMedForm() {
             document.getElementById('medForm').reset();
             document.getElementById('editMedId').value = '';
+            document.getElementById('dosePerTake').value = '1';
             document.getElementById('formHeaderTitle').textContent = 'Tambah Ubat Baru';
-            document.getElementById('desktopTabAddLabel').textContent = 'Tambah Ubat';
+            document.getElementById('desktopTabAddLabel').textContent = 'Tambah';
             document.getElementById('startDate').value = getTodayLocalISO();
             setSelectedTimes([]);
             setCalcMode('auto');
@@ -625,12 +774,15 @@
         function cancelEdit() {
             document.getElementById('medForm').reset();
             document.getElementById('editMedId').value = '';
-            document.getElementById('desktopTabAddLabel').textContent = 'Tambah Ubat';
-            switchTab('senarai');
+            document.getElementById('desktopTabAddLabel').textContent = 'Tambah';
+            const ui = loadUiState();
+            switchTab(ui.activeTab === 'tambah' ? 'senarai' : (ui.activeTab || 'senarai'));
         }
 
         function handleFormSubmit(e) {
             e.preventDefault();
+            pushUndoSnapshot();
+
             const editId = document.getElementById('editMedId').value;
             const name = document.getElementById('medName').value.trim();
             const alias = document.getElementById('medAlias').value.trim();
@@ -641,6 +793,8 @@
 
             if (!name) return;
 
+            const existing = editId ? meds.find(m => m.id === editId) : null;
+
             let medObj = {
                 id: editId || String(Date.now()),
                 name,
@@ -650,25 +804,29 @@
                 mealTiming,
                 notes,
                 mode: currentCalcMode,
-                updatedAt: getTodayLocalISO()
+                updatedAt: getTodayLocalISO(),
+                initialTotal: existing ? existing.initialTotal : 1
             };
 
             if (currentCalcMode === 'auto') {
                 const initialQty = Number(document.getElementById('initialQty').value);
                 const startDate = document.getElementById('startDate').value;
                 if (!initialQty || !startDate) {
-                    showToast('Sila isi jumlah diterima dan tarikh mula makan.');
+                    showToast('Sila isi jumlah diterima dan tarikh mula guna.');
                     return;
                 }
                 medObj.initialQty = initialQty;
+                medObj.initialTotal = initialQty;
                 medObj.startDate = startDate;
-                medObj.dosePerTake = Number(document.getElementById('dosePerTake').value);
-                medObj.timesPerDay = Number(document.getElementById('timesPerDay').value);
+                medObj.dosePerTake = Number(document.getElementById('dosePerTake').value) || 1;
+                medObj.timesPerDay = Number(document.getElementById('timesPerDay').value) || 1;
             } else {
                 const strips = Number(document.getElementById('manualStripCount').value) || 0;
                 const perStrip = Number(document.getElementById('pillsPerStrip').value) || 0;
                 const loose = Number(document.getElementById('manualLoosePills').value) || 0;
-                medObj.manualTotal = Number(((strips * perStrip) + loose).toFixed(2));
+                const total = Number(((strips * perStrip) + loose).toFixed(2));
+                medObj.manualTotal = total;
+                medObj.initialTotal = Math.max(total, 1);
                 medObj.dailyDose = Number(document.getElementById('manualDailyDose').value) || 1;
             }
 
@@ -683,7 +841,7 @@
 
             saveData();
             renderAll();
-            cancelEdit();
+            switchTab('senarai');
         }
 
         function editMed(id) {
@@ -698,7 +856,7 @@
             document.getElementById('medNotes').value = med.notes || '';
             setSelectedTimes(med.times || []);
             document.getElementById('formHeaderTitle').textContent = 'Kemaskini Rekod Ubat';
-            document.getElementById('desktopTabAddLabel').textContent = 'Edit Ubat';
+            document.getElementById('desktopTabAddLabel').textContent = 'Edit';
 
             if (med.mode === 'manual') {
                 const status = calculateMedStatus(med);
@@ -711,25 +869,23 @@
                 setCalcMode('auto');
                 document.getElementById('initialQty').value = med.initialQty;
                 document.getElementById('startDate').value = med.startDate;
-                document.getElementById('dosePerTake').value = String(med.dosePerTake);
-                document.getElementById('timesPerDay').value = String(med.timesPerDay);
+                document.getElementById('dosePerTake').value = String(med.dosePerTake || 1);
+                document.getElementById('timesPerDay').value = String(med.timesPerDay || 1);
             }
 
             updateLivePreview();
             switchTab('tambah');
         }
 
-        // Tolak 1 dos secara manual bila makan ubat
-        function takeOneDose(id) {
-            const med = meds.find(m => m.id === id);
+        function recordDoseOnDate(medId, dateStr, slotLabel = null) {
+            const med = meds.find(m => m.id === medId);
             if (!med) return;
-            const status = calculateMedStatus(med);
-            if (status.remaining <= 0) {
-                showToast('Stok ubat ini sudah habis (0).');
-                return;
-            }
+            pushUndoSnapshot();
 
-            const newRemaining = Math.max(0, Number((status.remaining - status.dosePerTake).toFixed(2)));
+            const status = calculateMedStatus(med);
+            const doseAmt = status.dosePerTake;
+            const newRemaining = Math.max(0, Number((status.remaining - doseAmt).toFixed(2)));
+
             if (med.mode === 'manual') {
                 med.manualTotal = newRemaining;
                 med.updatedAt = getTodayLocalISO();
@@ -738,17 +894,32 @@
                 med.startDate = getTodayLocalISO();
             }
 
+            if (!doseLogs[dateStr]) doseLogs[dateStr] = {};
+            if (!Array.isArray(doseLogs[dateStr][medId])) doseLogs[dateStr][medId] = [];
+
+            const nowTime = new Date().toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit' });
+            const chosenSlot = slotLabel || (med.times && med.times.includes(getCurrentPeriodSlot()) ? getCurrentPeriodSlot() : (med.times && med.times[0]) || getCurrentPeriodSlot());
+            doseLogs[dateStr][medId].push({
+                slot: chosenSlot,
+                amount: doseAmt,
+                unit: status.unit,
+                time: nowTime
+            });
+
             saveData();
             renderAll();
-            showToast(`Ditolak ${status.dosePerTake} ${status.unit} ${med.name}. Baki: ${newRemaining} ${status.unit}.`);
+            showToast(`Direkod (${chosenSlot}): ${med.name} -${doseAmt} ${status.unit}. Baki: ${newRemaining} ${status.unit}.`);
         }
 
-        // Tambah bekalan baru bila ambil dari farmasi
+        function takeOneDose(id) {
+            recordDoseOnDate(id, getTodayLocalISO());
+        }
+
         function refillMed(id) {
             const med = meds.find(m => m.id === id);
             if (!med) return;
             const unit = med.unit || 'biji';
-            const qtyStr = prompt(`Masukkan jumlah ${unit} baru diterima dari farmasi untuk ${med.name}:`, med.initialQty || 30);
+            const qtyStr = prompt(`Masukkan jumlah ${unit} baru diterima untuk ${med.name}:`, med.initialQty || 30);
             if (qtyStr === null) return;
             const added = Number(qtyStr);
             if (Number.isNaN(added) || added <= 0) {
@@ -756,8 +927,11 @@
                 return;
             }
 
+            pushUndoSnapshot();
             const status = calculateMedStatus(med);
             const totalNow = Number((status.remaining + added).toFixed(2));
+            med.initialTotal = Math.max(totalNow, added);
+
             if (med.mode === 'manual') {
                 med.manualTotal = totalNow;
                 med.updatedAt = getTodayLocalISO();
@@ -775,6 +949,7 @@
             const med = meds.find(m => m.id === id);
             if (!med) return;
             if (!confirm(`Padam rekod "${med.name}"?`)) return;
+            pushUndoSnapshot();
             meds = meds.filter(m => m.id !== id);
             saveData();
             renderAll();
@@ -785,6 +960,8 @@
             renderMedList();
             updateTcaBanner();
             renderDoctorSummary();
+            renderCalendar();
+            updateLastBackupLabel();
             lucide.createIcons();
         }
 
@@ -793,13 +970,16 @@
             const query = (document.getElementById('searchInput').value || '').toLowerCase().trim();
             const filter = document.getElementById('filterStatus').value;
             const tcaDays = getDaysUntilTca();
+            const todayISO = getTodayLocalISO();
+            const currentSlot = getCurrentPeriodSlot();
 
             let lowCount = 0;
             const enriched = meds.map(m => {
                 const status = calculateMedStatus(m);
                 const shortBeforeTca = (tcaDays !== null && tcaDays > 0 && status.daysLeft < tcaDays);
                 if (status.daysLeft <= 7 || shortBeforeTca) lowCount++;
-                return { ...m, status, shortBeforeTca };
+                const todayTakenCount = (doseLogs[todayISO] && doseLogs[todayISO][m.id]) ? doseLogs[todayISO][m.id].length : 0;
+                return { ...m, status, shortBeforeTca, todayTakenCount };
             });
 
             document.getElementById('statTotalMeds').textContent = meds.length;
@@ -817,19 +997,25 @@
                 container.innerHTML = `
                     <div class="bg-white rounded-2xl p-8 text-center border border-slate-200 space-y-2">
                         <p class="text-lg font-extrabold text-slate-800">Tiada rekod ubat ditemui</p>
-                        <p class="text-base text-slate-600">Tekan butang <strong>Tambah</strong> di atas untuk masukkan ubat ayah.</p>
+                        <p class="text-base text-slate-600">Tekan butang <strong>Tambah</strong> untuk masukkan ubat atau insulin ayah.</p>
                     </div>`;
                 return;
             }
 
             container.innerHTML = filtered.map(item => {
-                const { remaining, dailyDose, dosePerTake, daysLeft, runOutDate, unit } = item.status;
+                const { remaining, dailyDose, dosePerTake, daysLeft, runOutDate, unit, pctLeft } = item.status;
                 const isCritical = daysLeft <= 7 || item.shortBeforeTca;
                 const badgeClass = remaining <= 0
                     ? 'bg-red-100 text-red-900 border-red-300'
                     : isCritical
                         ? 'bg-amber-100 text-amber-950 border-amber-300'
                         : 'bg-emerald-50 text-emerald-900 border-emerald-300';
+
+                const barColor = remaining <= 0
+                    ? 'bg-red-600'
+                    : isCritical
+                        ? 'bg-amber-500'
+                        : 'bg-teal-600';
 
                 let badgeLabel = `Cukup ~${daysLeft} hari`;
                 if (remaining <= 0) {
@@ -838,14 +1024,15 @@
                     badgeLabel = `Kurang ${tcaDays - daysLeft}h ke TCA`;
                 }
 
-                const scheduleText = [
-                    ...(item.times || []),
-                    item.mealTiming || ''
-                ].filter(Boolean).join(' • ');
+                const timeBadges = (item.times || []).map(t => {
+                    const isNow = t === currentSlot;
+                    return `<span class="text-xs font-extrabold px-2.5 py-1 rounded-lg ${isNow ? 'bg-amber-300 text-slate-950 ring-2 ring-amber-500' : 'bg-teal-100 text-teal-900'}">${escapeHtml(t)}${isNow ? ' (Sekarang)' : ''}</span>`;
+                }).join(' ');
+
+                const freqText = formatFrequencyLabel(item.mode === 'manual' ? 1 : (item.timesPerDay || 1), item.mode === 'manual' ? dailyDose : dosePerTake, unit);
 
                 return `
                 <article class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
-                    <!-- Bahagian Atas Kad: Nama & Status -->
                     <div class="flex items-start justify-between gap-3">
                         <div class="min-w-0">
                             <h3 class="text-lg sm:text-xl font-extrabold text-slate-950 break-words leading-snug">${escapeHtml(item.name)}</h3>
@@ -856,35 +1043,38 @@
                         </span>
                     </div>
 
-                    <!-- Kotak Utama Baki Besar & Jelas -->
-                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 grid grid-cols-2 gap-3">
-                        <div>
-                            <span class="text-sm font-semibold text-slate-500 block">Baki Semasa</span>
-                            <span class="text-2xl font-extrabold text-teal-900">${remaining} ${escapeHtml(unit)}</span>
+                    <!-- HUD Baki & Progress Bar -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+                        <div class="flex items-end justify-between gap-3">
+                            <div>
+                                <span class="text-sm font-semibold text-slate-500 block">Baki Semasa</span>
+                                <span class="text-2xl font-extrabold text-teal-900">${remaining} ${escapeHtml(unit)}</span>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-sm font-bold text-slate-800 block">${escapeHtml(freqText)}</span>
+                                <span class="text-xs font-semibold text-slate-500 block">Habis ~${formatDateObj(runOutDate)}</span>
+                            </div>
                         </div>
-                        <div class="text-right">
-                            <span class="text-sm font-semibold text-slate-500 block">Kadar Ambil</span>
-                            <span class="text-base font-bold text-slate-800">${dailyDose} ${escapeHtml(unit)} / hari</span>
-                            <span class="text-sm text-slate-500 block">Habis ~${formatDateObj(runOutDate)}</span>
+                        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                            <div class="h-full ${barColor} rounded-full transition-all duration-300" style="width: ${pctLeft}%"></div>
                         </div>
                     </div>
 
-                    <!-- Jadual & Nota Ringkas -->
-                    ${scheduleText ? `
-                        <div class="flex items-center gap-2 text-base font-semibold text-teal-900 bg-teal-50/80 px-3.5 py-2.5 rounded-xl">
-                            <i data-lucide="clock" class="w-5 h-5 text-teal-700 shrink-0"></i>
-                            <span>${escapeHtml(scheduleText)}</span>
+                    ${(timeBadges || item.mealTiming || item.todayTakenCount > 0) ? `
+                        <div class="flex flex-wrap items-center gap-2 text-sm">
+                            ${timeBadges}
+                            ${item.mealTiming ? `<span class="bg-slate-100 text-slate-800 font-semibold px-2.5 py-1 rounded-lg">${escapeHtml(item.mealTiming)}</span>` : ''}
+                            ${item.todayTakenCount > 0 ? `<span class="bg-emerald-100 text-emerald-900 font-bold px-2.5 py-1 rounded-lg">Diambil hari ini: ${item.todayTakenCount}x</span>` : ''}
                         </div>` : ''}
 
                     ${item.notes ? `<p class="text-sm text-slate-700 bg-blue-50 px-3.5 py-2.5 rounded-xl font-medium">Nota: ${escapeHtml(item.notes)}</p>` : ''}
 
-                    <!-- Butang Tindakan Pantas -->
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
-                        <button type="button" onclick="takeOneDose('${item.id}')" class="bg-blue-50 hover:bg-blue-100 text-blue-900 text-sm font-extrabold py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition">
+                        <button type="button" onclick="takeOneDose('${item.id}')" class="bg-blue-50 hover:bg-blue-100 text-blue-950 text-sm font-extrabold py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition">
                             <i data-lucide="check-circle-2" class="w-4 h-4"></i>
                             <span>Makan (${dosePerTake})</span>
                         </button>
-                        <button type="button" onclick="refillMed('${item.id}')" class="bg-teal-50 hover:bg-teal-100 text-teal-900 text-sm font-extrabold py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition">
+                        <button type="button" onclick="refillMed('${item.id}')" class="bg-teal-50 hover:bg-teal-100 text-teal-950 text-sm font-extrabold py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition">
                             <i data-lucide="package-plus" class="w-4 h-4"></i>
                             <span>Top-up</span>
                         </button>
@@ -903,6 +1093,135 @@
             lucide.createIcons();
         }
 
+        // ==========================================
+        // KALENDER REKOD MAKAN & MISS
+        // ==========================================
+        function changeCalendarMonth(delta) {
+            calendarViewMonth += delta;
+            if (calendarViewMonth < 0) {
+                calendarViewMonth = 11;
+                calendarViewYear--;
+            } else if (calendarViewMonth > 11) {
+                calendarViewMonth = 0;
+                calendarViewYear++;
+            }
+            renderCalendar();
+        }
+
+        function selectCalendarDay(isoDate) {
+            selectedCalendarDate = isoDate;
+            renderCalendar();
+        }
+
+        function getDayCompletionState(isoDate) {
+            const todayISO = getTodayLocalISO();
+            if (isoDate > todayISO || meds.length === 0) return 'future';
+            const dayLog = doseLogs[isoDate] || {};
+            let takenCount = 0;
+            meds.forEach(m => {
+                if (Array.isArray(dayLog[m.id]) && dayLog[m.id].length > 0) takenCount++;
+            });
+            if (takenCount === meds.length) return 'full';
+            if (takenCount > 0) return 'partial';
+            return 'miss';
+        }
+
+        function renderCalendar() {
+            const titleEl = document.getElementById('calendarMonthTitle');
+            const gridEl = document.getElementById('calendarGrid');
+            if (!titleEl || !gridEl) return;
+
+            const monthLabel = new Date(calendarViewYear, calendarViewMonth, 1).toLocaleDateString('ms-MY', {
+                month: 'long', year: 'numeric'
+            });
+            titleEl.textContent = monthLabel;
+
+            const firstDayOfWeek = new Date(calendarViewYear, calendarViewMonth, 1).getDay();
+            const daysInMonth = new Date(calendarViewYear, calendarViewMonth + 1, 0).getDate();
+            const todayISO = getTodayLocalISO();
+
+            let cellsHtml = '';
+            for (let i = 0; i < firstDayOfWeek; i++) {
+                cellsHtml += `<div class="h-12"></div>`;
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dt = new Date(calendarViewYear, calendarViewMonth, day);
+                const iso = toLocalISO(dt);
+                const state = getDayCompletionState(iso);
+                const isSelected = iso === selectedCalendarDate;
+                const isToday = iso === todayISO;
+
+                let stateBg = 'bg-slate-50 text-slate-700 border-slate-200';
+                if (state === 'full') stateBg = 'bg-emerald-100 text-emerald-950 border-emerald-300';
+                else if (state === 'partial') stateBg = 'bg-amber-100 text-amber-950 border-amber-300';
+                else if (state === 'miss') stateBg = 'bg-red-100 text-red-950 border-red-300';
+
+                const ringClass = isSelected ? 'ring-2 ring-teal-700 border-teal-700 font-extrabold' : '';
+                const todayDot = isToday ? '<span class="w-1.5 h-1.5 rounded-full bg-teal-700 mt-0.5"></span>' : '';
+
+                cellsHtml += `
+                    <button type="button" onclick="selectCalendarDay('${iso}')" class="h-12 rounded-xl border ${stateBg} ${ringClass} flex flex-col items-center justify-center text-sm font-bold transition">
+                        <span>${day}</span>
+                        ${todayDot}
+                    </button>`;
+            }
+
+            gridEl.innerHTML = cellsHtml;
+            renderCalendarDayDetail();
+        }
+
+        function renderCalendarDayDetail() {
+            const detailEl = document.getElementById('calendarDayDetail');
+            if (!detailEl) return;
+
+            const todayISO = getTodayLocalISO();
+            const isFuture = selectedCalendarDate > todayISO;
+            const dayLog = doseLogs[selectedCalendarDate] || {};
+
+            if (meds.length === 0) {
+                detailEl.innerHTML = `<p class="text-base text-slate-600">Tiada rekod ubat untuk dipaparkan.</p>`;
+                return;
+            }
+
+            const rowsHtml = meds.map(m => {
+                const entries = Array.isArray(dayLog[m.id]) ? dayLog[m.id] : [];
+                const taken = entries.length > 0;
+                const unit = m.unit || 'biji';
+                const statusBadge = taken
+                    ? `<span class="text-xs font-extrabold bg-emerald-100 text-emerald-900 px-2.5 py-1 rounded-lg">Sudah Makan (${entries.length}x)</span>`
+                    : isFuture
+                        ? `<span class="text-xs font-bold bg-slate-100 text-slate-600 px-2.5 py-1 rounded-lg">Dijadualkan</span>`
+                        : `<span class="text-xs font-extrabold bg-red-100 text-red-900 px-2.5 py-1 rounded-lg">Belum / Miss</span>`;
+
+                const logDetail = taken
+                    ? `<p class="text-xs text-slate-600 mt-1">${entries.map(e => `${escapeHtml(e.slot)} (${e.amount} ${escapeHtml(e.unit || unit)} • ${escapeHtml(e.time)})`).join(', ')}</p>`
+                    : '';
+
+                return `
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="text-base font-extrabold text-slate-900 truncate">${escapeHtml(m.name)}</p>
+                            ${logDetail}
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            ${statusBadge}
+                            ${!isFuture ? `<button type="button" onclick="recordDoseOnDate('${m.id}', '${selectedCalendarDate}')" class="bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold px-3 py-2 rounded-lg">Tanda Makan</button>` : ''}
+                        </div>
+                    </div>`;
+            }).join('');
+
+            detailEl.innerHTML = `
+                <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+                    <h3 class="text-base font-extrabold text-slate-950">Status Pada: ${formatDisplayDate(selectedCalendarDate)}</h3>
+                    ${selectedCalendarDate !== todayISO ? `<button type="button" onclick="selectCalendarDay('${todayISO}')" class="text-xs font-bold text-teal-800 underline">Kembali ke Hari Ini</button>` : ''}
+                </div>
+                <div class="space-y-2.5">${rowsHtml}</div>`;
+        }
+
+        // ==========================================
+        // TCA, DOKTOR & EKSPORT
+        // ==========================================
         function saveTcaDate() {
             const val = document.getElementById('tcaDateInput').value;
             localStorage.setItem(STORAGE_KEY_TCA, val);
@@ -932,7 +1251,6 @@
             }
         }
 
-        // Paparan Khas Besar & Jelas Untuk Tunjuk Doktor / Farmasi
         function renderDoctorSummary() {
             const listEl = document.getElementById('doctorSummaryList');
             const tcaVal = document.getElementById('tcaDateInput').value;
@@ -962,6 +1280,8 @@
                     }
                 }
 
+                const freqText = formatFrequencyLabel(m.mode === 'manual' ? 1 : (m.timesPerDay || 1), m.mode === 'manual' ? st.dailyDose : st.dosePerTake, st.unit);
+
                 return `
                 <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
                     <div class="flex items-start justify-between gap-2">
@@ -975,7 +1295,7 @@
                         </div>
                     </div>
                     <p class="text-base text-slate-800 font-medium">
-                        Dos: <strong>${st.dailyDose} ${escapeHtml(st.unit)}/hari</strong> &bull; Anggaran tahan <strong>${st.daysLeft} hari</strong> (habis ${formatDateObj(st.runOutDate)})
+                        Kadar: <strong>${escapeHtml(freqText)}</strong> &bull; Anggaran tahan <strong>${st.daysLeft} hari</strong> (habis ${formatDateObj(st.runOutDate)})
                     </p>
                     ${tcaStatusHtml}
                 </div>`;
@@ -997,9 +1317,10 @@
             } else {
                 meds.forEach((m, i) => {
                     const st = calculateMedStatus(m);
+                    const freqText = formatFrequencyLabel(m.mode === 'manual' ? 1 : (m.timesPerDay || 1), m.mode === 'manual' ? st.dailyDose : st.dosePerTake, st.unit);
                     lines.push(`${i + 1}. ${m.name}${m.alias ? ` (${m.alias})` : ''}`);
                     lines.push(`   - Baki di rumah: ${st.remaining} ${st.unit} (cukup ~${st.daysLeft} hari)`);
-                    lines.push(`   - Dos: ${st.dailyDose} ${st.unit}/hari | Habis: ${formatDateObj(st.runOutDate)}`);
+                    lines.push(`   - Kadar: ${freqText} | Habis: ${formatDateObj(st.runOutDate)}`);
                     if (tcaDays !== null && tcaDays > 0) {
                         const diff = st.daysLeft - tcaDays;
                         if (diff < 0) {
@@ -1041,11 +1362,23 @@
             window.open(url, '_blank', 'noopener,noreferrer');
         }
 
+        function updateLastBackupLabel() {
+            const el = document.getElementById('lastBackupLabel');
+            if (!el) return;
+            const ts = localStorage.getItem(STORAGE_KEY_BACKUP);
+            if (!ts) {
+                el.textContent = 'Belum pernah disandarkan';
+                return;
+            }
+            el.textContent = `Sandaran: ${formatDisplayDate(ts)}`;
+        }
+
         function exportBackup() {
             const payload = {
                 exportedAt: new Date().toISOString(),
                 tca: localStorage.getItem(STORAGE_KEY_TCA) || '',
-                meds
+                meds,
+                doseLogs
             };
             const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
@@ -1054,6 +1387,8 @@
             a.download = `rekod-ubat-${getTodayLocalISO()}.json`;
             a.click();
             URL.revokeObjectURL(url);
+            localStorage.setItem(STORAGE_KEY_BACKUP, getTodayLocalISO());
+            updateLastBackupLabel();
             showToast('Fail sandaran dimuat turun.');
         }
 
@@ -1065,14 +1400,18 @@
                 try {
                     const data = JSON.parse(e.target.result);
                     if (Array.isArray(data.meds)) {
+                        pushUndoSnapshot();
                         meds = data.meds;
+                        if (data.doseLogs && typeof data.doseLogs === 'object') {
+                            doseLogs = data.doseLogs;
+                        }
                         saveData();
                         if (typeof data.tca === 'string') {
                             localStorage.setItem(STORAGE_KEY_TCA, data.tca);
                             document.getElementById('tcaDateInput').value = data.tca;
                         }
                         renderAll();
-                        showToast('Rekod ubat berjaya dipulihkan.');
+                        showToast('Rekod ubat & kalender berjaya dipulihkan.');
                     } else {
                         showToast('Format fail tidak sah.');
                     }
@@ -1082,6 +1421,18 @@
             };
             reader.readAsText(file);
             event.target.value = '';
+        }
+
+        function resetAllData() {
+            if (!confirm('Padam SEMUA rekod ubat, kalender, dan tarikh TCA?')) return;
+            pushUndoSnapshot();
+            meds = [];
+            doseLogs = {};
+            localStorage.removeItem(STORAGE_KEY_TCA);
+            document.getElementById('tcaDateInput').value = '';
+            saveData();
+            renderAll();
+            showToast('Semua rekod telah dikosongkan.');
         }
 
         function showToast(message) {
