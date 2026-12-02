@@ -3,10 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>KiraUbat - Penjejak Baki Ubat Hospital</title>
-    <!-- Muat turun Tailwind CSS untuk reka bentuk responsif dan moden -->
+    <title>KiraUbat Hospital - Penjejak Baki Ubat</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Muat turun Font Inter & Lucide Icons -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
@@ -14,69 +12,28 @@
             font-family: 'Inter', sans-serif;
             -webkit-tap-highlight-color: transparent;
         }
-        /* Animasi lembut untuk kad dan notifikasi */
-        @keyframes slideIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .animate-slide-in {
-            animation: slideIn 0.25s ease-out forwards;
-        }
-
-        /* Elakkan pelayar telefon membesarkan teks secara automatik */
         html {
             -webkit-text-size-adjust: 100%;
             text-size-adjust: 100%;
         }
-        /* Imej & benaman sentiasa muat dalam bekas */
-        img, video, canvas, picture, svg {
-            max-width: 100%;
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
         }
-        img, video, canvas, picture {
-            height: auto;
+        .tab-panel {
+            animation: fadeIn 0.2s ease-out forwards;
         }
-        iframe, embed, object {
-            max-width: 100%;
-        }
-        /* Ruang untuk pengepala melekit bila lompat ke bahagian */
-        section[id] {
-            scroll-margin-top: 6rem;
-        }
-
-        /* ==========================================
-           PAPARAN TELEFON (< 640px) SAHAJA
-           Paparan desktop kekal sama.
-           ========================================== */
         @media (max-width: 639.98px) {
-            /* Jaring keselamatan: tiada skrol ke tepi */
             body {
                 overflow-x: clip;
                 overflow-wrap: break-word;
             }
-
-            /* Teks badan sekurang-kurangnya 16px */
-            body .text-xs,
-            body .text-sm,
-            body .text-\[11px\] {
-                font-size: 1rem;
-                line-height: 1.5rem;
-            }
-            body .tracking-wider {
-                letter-spacing: 0.02em;
-            }
-
-            /* Sasaran sentuh sekurang-kurangnya 44 x 44px */
             body button,
             body a,
             body select,
             body input:not([type="hidden"]) {
                 min-height: 44px;
             }
-            body button {
-                min-width: 44px;
-            }
-
-            /* Input tarikh iOS kadangkala melebihi lebar bekas */
             body input[type="date"] {
                 -webkit-appearance: none;
                 appearance: none;
@@ -87,980 +44,808 @@
             body input[type="date"]::-webkit-date-and-time-value {
                 text-align: left;
             }
-
-            /* Label "biji" di dalam input dipusatkan secara menegak */
-            body .input-suffix {
-                top: 50%;
-                transform: translateY(-50%);
-            }
-            body #initialQty {
-                padding-right: 3rem;
-            }
         }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col pb-24 sm:pb-10">
 
-    <!-- Pengepala Utama (Header) -->
-    <header class="bg-teal-700 text-white shadow-md sticky top-0 z-30">
-        <div class="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between gap-3">
-            <div class="flex items-center space-x-3 min-w-0">
-                <div class="bg-white/20 p-2 rounded-xl backdrop-blur-sm shrink-0">
-                    <i data-lucide="pill" class="w-6 h-6 text-teal-100"></i>
+    <!-- Pengepala Utama (Ringkas & Padat) -->
+    <header class="bg-teal-700 text-white shadow-sm sticky top-0 z-30">
+        <div class="max-w-2xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="bg-white/20 p-2 rounded-xl shrink-0">
+                    <i data-lucide="pill" class="w-5 h-5 text-teal-100"></i>
                 </div>
                 <div class="min-w-0">
-                    <h1 class="text-lg font-bold tracking-tight leading-tight">KiraUbat Hospital</h1>
-                    <p class="text-xs text-teal-100">Rekod & Kira Baki Stok Ubat Anda</p>
+                    <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">KiraUbat Hospital</h1>
+                    <p id="todayDateBadge" class="text-xs text-teal-100 truncate"></p>
                 </div>
             </div>
-            <!-- Butang Salin Laporan untuk Farmasi (desktop) -->
-            <button onclick="copyPharmacyReport()" id="btnCopyAll" class="bg-teal-600 hover:bg-teal-500 active:bg-teal-800 text-white text-xs font-semibold px-3 py-2.5 rounded-xl border border-teal-400/30 shadow-sm hidden sm:flex items-center space-x-1.5 transition">
+            <button type="button" onclick="copyPharmacyReport()" class="bg-teal-600 hover:bg-teal-500 active:bg-teal-800 text-white text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl border border-teal-400/30 shadow-sm flex items-center gap-1.5 transition shrink-0">
                 <i data-lucide="clipboard-copy" class="w-4 h-4"></i>
-                <span>Salin Untuk Farmasi</span>
-            </button>
-            <!-- Butang Menu (telefon sahaja) -->
-            <button type="button" id="mobileMenuBtn" onclick="toggleMobileMenu()" aria-controls="mobileMenu" aria-expanded="false" aria-label="Buka menu" class="sm:hidden shrink-0 w-11 h-11 bg-teal-600 hover:bg-teal-500 active:bg-teal-800 text-white rounded-xl border border-teal-400/30 shadow-sm flex items-center justify-center transition">
-                <span id="menuIconOpen" class="flex"><i data-lucide="menu" class="w-6 h-6"></i></span>
-                <span id="menuIconClose" class="hidden"><i data-lucide="x" class="w-6 h-6"></i></span>
+                <span>Salin Farmasi</span>
             </button>
         </div>
 
-        <!-- Menu Navigasi Telefon -->
-        <nav id="mobileMenu" aria-label="Menu utama" class="hidden sm:hidden border-t border-teal-600/70 bg-teal-700">
-            <div class="max-w-3xl mx-auto px-4 py-2 flex flex-col">
-                <button type="button" onclick="closeMobileMenu(); copyPharmacyReport();" class="w-full flex items-center gap-3 px-3 py-3 rounded-xl text-base font-semibold text-left hover:bg-teal-600 active:bg-teal-800 transition">
-                    <i data-lucide="clipboard-copy" class="w-5 h-5 text-teal-100 shrink-0"></i>
-                    <span>Salin Untuk Farmasi</span>
+        <!-- Bar Tab Desktop / Tablet -->
+        <div class="hidden sm:block bg-teal-800/60 border-t border-teal-600/50">
+            <div class="max-w-2xl mx-auto px-4 flex gap-2 py-2">
+                <button type="button" onclick="switchTab('senarai')" data-tab-btn="senarai" class="flex-1 py-2 px-3 rounded-lg text-sm font-semibold flex items-center justify-center gap-2 transition">
+                    <i data-lucide="list-checks" class="w-4 h-4"></i>
+                    <span>Senarai Ubat</span>
                 </button>
-                <a href="#ringkasan" onclick="closeMobileMenu()" class="flex items-center gap-3 px-3 py-3 rounded-xl text-base font-semibold hover:bg-teal-600 active:bg-teal-800 transition">
-                    <i data-lucide="stethoscope" class="w-5 h-5 text-teal-100 shrink-0"></i>
-                    <span>Ringkasan Cepat</span>
-                </a>
-                <a href="#tambah-ubat" onclick="closeMobileMenu(); toggleForm(true);" class="flex items-center gap-3 px-3 py-3 rounded-xl text-base font-semibold hover:bg-teal-600 active:bg-teal-800 transition">
-                    <i data-lucide="plus-circle" class="w-5 h-5 text-teal-100 shrink-0"></i>
-                    <span>Tambah / Kira Ubat Baru</span>
-                </a>
-                <a href="#senarai-ubat" onclick="closeMobileMenu()" class="flex items-center gap-3 px-3 py-3 rounded-xl text-base font-semibold hover:bg-teal-600 active:bg-teal-800 transition">
-                    <i data-lucide="list" class="w-5 h-5 text-teal-100 shrink-0"></i>
-                    <span>Senarai Ubat Saya</span>
-                </a>
+                <button type="button" onclick="switchTab('tambah')" data-tab-btn="tambah" class="flex-1 py-2 px-3 rounded-lg text-sm font-semibold flex items-center justify-center gap-2 transition">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                    <span id="desktopTabAddLabel">Tambah Ubat</span>
+                </button>
+                <button type="button" onclick="switchTab('farmasi')" data-tab-btn="farmasi" class="flex-1 py-2 px-3 rounded-lg text-sm font-semibold flex items-center justify-center gap-2 transition">
+                    <i data-lucide="stethoscope" class="w-4 h-4"></i>
+                    <span>Kaunter & TCA</span>
+                </button>
             </div>
-        </nav>
+        </div>
     </header>
 
-    <!-- Notifikasi Toast (Gantian Alert) -->
-    <div id="toastContainer" class="fixed bottom-5 left-1/2 transform -translate-x-1/2 z-50 w-11/12 max-w-md pointer-events-none"></div>
+    <!-- Notifikasi Toast -->
+    <div id="toastContainer" class="fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 w-11/12 max-w-md pointer-events-none"></div>
 
-    <!-- Kandungan Utama -->
-    <main class="flex-grow max-w-3xl w-full mx-auto px-4 py-6 space-y-6">
+    <!-- Kandungan Utama (1 Paparan Sahaja Pada Satu Masa) -->
+    <main class="flex-grow max-w-2xl w-full mx-auto px-4 pt-4 space-y-4">
 
-        <!-- Kad Ringkasan Pantas (Untuk Jawab Farmasis Terus) -->
-        <section id="ringkasan" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                    <i data-lucide="stethoscope" class="w-4 h-4 text-teal-600"></i>
-                    Ringkasan Cepat (Di Kaunter Farmasi)
-                </h2>
-                <span id="todayDateBadge" class="text-xs font-medium bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full"></span>
+        <!-- ==========================================
+             TAB 1: SENARAI UBAT (PAPARAN UTAMA)
+             ========================================== -->
+        <section id="tab-senarai" class="tab-panel space-y-4">
+            <!-- Bar Status Ringkas (1 Baris Sahaja) -->
+            <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-4">
+                    <div>
+                        <span class="text-xs text-slate-500 block">Ubat Aktif</span>
+                        <span id="statTotalMeds" class="text-lg font-bold text-teal-800">0</span>
+                    </div>
+                    <div class="h-8 w-px bg-slate-200"></div>
+                    <div>
+                        <span class="text-xs text-slate-500 block">Hampir Habis (&le;7h)</span>
+                        <span id="statLowStock" class="text-lg font-bold text-amber-600">0</span>
+                    </div>
+                </div>
+                <button type="button" onclick="openNewMedForm()" class="bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-sm transition">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>Tambah</span>
+                </button>
             </div>
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                <div class="bg-teal-50/70 border border-teal-100 rounded-xl p-3">
-                    <p class="text-xs text-teal-700 font-medium">Jenis Ubat Aktif</p>
-                    <p id="statTotalMeds" class="text-2xl font-bold text-teal-900 mt-0.5">0</p>
+
+            <!-- Carian & Tapisan -->
+            <div class="flex flex-col sm:flex-row gap-2">
+                <div class="relative flex-grow">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <input type="text" id="searchInput" oninput="renderMedList()" placeholder="Cari nama ubat atau kegunaan..." class="w-full pl-10 pr-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
                 </div>
-                <div class="bg-amber-50/70 border border-amber-100 rounded-xl p-3">
-                    <p class="text-xs text-amber-700 font-medium">Stok Hampir Habis (&le;7 Hari)</p>
-                    <p id="statLowStock" class="text-2xl font-bold text-amber-900 mt-0.5">0</p>
-                </div>
-                <div class="col-span-2 sm:col-span-1 bg-blue-50/70 border border-blue-100 rounded-xl p-3 flex flex-col justify-center">
-                    <p class="text-xs text-blue-700 font-medium">Tarikh Temujanji (TCA)</p>
-                    <input type="date" id="tcaDateInput" onchange="saveTcaDate()" class="mt-1 bg-white border border-blue-200 text-blue-950 text-xs font-semibold rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500 w-full">
-                </div>
+                <select id="filterStatus" onchange="renderMedList()" class="bg-white border border-slate-200 rounded-xl px-3 py-2.5 text-base sm:text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                    <option value="all">Semua Stok</option>
+                    <option value="low">Hampir Habis (&le;7 Hari)</option>
+                    <option value="empty">Dah Habis (0 Biji)</option>
+                </select>
             </div>
-            <div id="tcaAlertBox" class="hidden mt-3 p-3 rounded-xl text-xs font-medium flex items-start gap-2"></div>
+
+            <!-- Senarai Kad Ubat -->
+            <div id="medListContainer" class="space-y-3"></div>
         </section>
 
-        <!-- Bahagian Kiraan Pantas / Tambah Ubat Baru -->
-        <section id="tambah-ubat" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
-            <button onclick="toggleForm()" class="w-full px-5 py-4 flex items-center justify-between bg-slate-50/50 hover:bg-slate-100/70 transition text-left">
-                <div class="flex items-center space-x-2.5">
-                    <div class="bg-teal-600 text-white p-1.5 rounded-lg">
-                        <i data-lucide="plus" class="w-4 h-4"></i>
-                    </div>
+        <!-- ==========================================
+             TAB 2: BORANG TAMBAH / EDIT UBAT
+             ========================================== -->
+        <section id="tab-tambah" class="tab-panel hidden">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                <div class="px-5 py-4 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
                     <div>
-                        <h2 class="text-base font-bold text-slate-800" id="formHeaderTitle">Tambah / Kira Ubat Baru</h2>
-                        <p class="text-xs text-slate-500">Masukkan dos & tarikh mula untuk kira baki automatik</p>
+                        <h2 id="formHeaderTitle" class="text-base font-bold text-slate-800">Tambah Ubat Baru</h2>
+                        <p class="text-xs text-slate-500">Isi butiran label ubat untuk kiraan automatik</p>
                     </div>
-                </div>
-                <i data-lucide="chevron-down" id="formChevron" class="w-5 h-5 text-slate-400 transition-transform duration-200"></i>
-            </button>
-
-            <form id="medForm" onsubmit="handleFormSubmit(event)" class="p-5 border-t border-slate-100 space-y-4">
-                <input type="hidden" id="editMedId" value="">
-
-                <!-- Nama Ubat (Label & Kegunaan BM) -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Ubat Pada Label (Wajib)</label>
-                        <input type="text" id="medName" required placeholder="Contoh: Metformin 500mg" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nama BM / Kegunaan (Pilihan)</label>
-                        <input type="text" id="medAlias" placeholder="Contoh: Ubat Kencing Manis" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
-                    </div>
-                </div>
-
-                <!-- Pilihan Cara Pengiraan -->
-                <div class="bg-slate-100 p-1 rounded-xl grid grid-cols-2 gap-1">
-                    <button type="button" id="modeAutoBtn" onclick="setCalcMode('auto')" class="py-2 px-3 rounded-lg text-xs font-semibold bg-white text-teal-800 shadow-sm transition">
-                        Kira Ikut Tarikh & Dos
-                    </button>
-                    <button type="button" id="modeManualBtn" onclick="setCalcMode('manual')" class="py-2 px-3 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
-                        Kira Papan / Biji Fizikal
-                    </button>
-                </div>
-
-                <!-- Mod 1: Kira Ikut Tarikh & Dos (Paling Tepat untuk Ubat Hospital) -->
-                <div id="autoCalcFields" class="space-y-4">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Jumlah Biji Diterima Masa Ambil Ubat</label>
-                            <div class="relative">
-                                <input type="number" id="initialQty" min="1" placeholder="Contoh: 90" oninput="updateLivePreview()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
-                                <span class="input-suffix absolute right-3.5 top-2.5 text-xs text-slate-400 font-medium pointer-events-none">biji</span>
-                            </div>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Tarikh Mula Makan / Ambil Ubat</label>
-                            <input type="date" id="startDate" onchange="updateLivePreview()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Dos Sekali Makan (Berapa biji?)</label>
-                            <select id="dosePerTake" onchange="updateLivePreview()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
-                                <option value="0.5">0.5 biji (Separuh)</option>
-                                <option value="1" selected>1 biji</option>
-                                <option value="1.5">1.5 biji</option>
-                                <option value="2">2 biji</option>
-                                <option value="3">3 biji</option>
-                                <option value="4">4 biji</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Kekerapan Sehari</label>
-                            <select id="freqPerDay" onchange="updateLivePreview()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
-                                <option value="1" selected>1 kali sehari (OD)</option>
-                                <option value="2">2 kali sehari (BD)</option>
-                                <option value="3">3 kali sehari (TDS)</option>
-                                <option value="4">4 kali sehari (QID)</option>
-                                <option value="0.5">Selang sehari (EOD)</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <!-- Pelarasan Ubat Terlupa Makan / Lebih -->
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Pelarasan Manual (Jika ada ubat terlupa makan / terjatuh)</label>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <button type="button" onclick="adjustOffset(-1)" class="px-3 py-2 bg-rose-100 text-rose-700 font-bold rounded-xl hover:bg-rose-200 text-sm">-1 biji</button>
-                            <input type="number" id="manualOffset" value="0" step="0.5" oninput="updateLivePreview()" class="w-24 text-center px-2 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold">
-                            <button type="button" onclick="adjustOffset(1)" class="px-3 py-2 bg-emerald-100 text-emerald-700 font-bold rounded-xl hover:bg-emerald-200 text-sm">+1 biji</button>
-                            <span class="text-xs text-slate-500">biji (+ jika ada lebih)</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Mod 2: Kira Papan / Biji Fizikal (Bila depan farmasis dan nak kira cepat papan kat rumah) -->
-                <div id="manualCalcFields" class="hidden space-y-4">
-                    <div class="bg-blue-50/70 p-3.5 rounded-xl border border-blue-100 text-xs text-blue-800">
-                        Gunakan kalkulator papan ini jika anda nampak baki papan/strip ubat di rumah atau dalam beg.
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Bil. Papan Penuh</label>
-                            <input type="number" id="stripCount" min="0" value="0" oninput="updateLivePreview()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Biji Sepapan</label>
-                            <input type="number" id="pillsPerStrip" min="1" value="10" oninput="updateLivePreview()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Biji Loose/Lebihan</label>
-                            <input type="number" id="loosePills" min="0" step="0.5" value="0" oninput="updateLivePreview()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold">
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Dos Sekali Makan</label>
-                            <select id="manualDosePerTake" onchange="updateLivePreview()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm">
-                                <option value="0.5">0.5 biji</option>
-                                <option value="1" selected>1 biji</option>
-                                <option value="1.5">1.5 biji</option>
-                                <option value="2">2 biji</option>
-                                <option value="3">3 biji</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Kekerapan Sehari</label>
-                            <select id="manualFreqPerDay" onchange="updateLivePreview()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm">
-                                <option value="1" selected>1x sehari</option>
-                                <option value="2">2x sehari</option>
-                                <option value="3">3x sehari</option>
-                                <option value="4">4x sehari</option>
-                                <option value="0.5">Selang sehari</option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Pratonton Kiraan Semasa (Live Preview) -->
-                <div class="bg-teal-900 text-white rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-inner">
-                    <div>
-                        <p class="text-xs text-teal-200 font-medium">Anggaran Baki Ubat Sekarang:</p>
-                        <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1 mt-0.5">
-                            <span id="previewRemainingPills" class="text-3xl font-extrabold tracking-tight">0</span>
-                            <span class="text-sm text-teal-200 font-medium">biji</span>
-                            <span id="previewStrips" class="text-xs bg-teal-800 text-teal-100 px-2 py-0.5 rounded-md"></span>
-                        </div>
-                    </div>
-                    <div class="text-right ml-auto">
-                        <p class="text-xs text-teal-200">Cukup Untuk:</p>
-                        <p id="previewDaysLeft" class="text-lg font-bold text-amber-300">0 hari</p>
-                        <p id="previewFinishDate" class="text-[11px] text-teal-200 mt-0.5">-</p>
-                    </div>
-                </div>
-
-                <!-- Butang Simpan / Batal -->
-                <div class="flex items-center space-x-3 pt-1">
-                    <button type="submit" class="flex-grow bg-teal-600 hover:bg-teal-700 active:bg-teal-800 text-white font-semibold py-3 px-4 rounded-xl shadow-sm transition flex items-center justify-center space-x-2">
-                        <i data-lucide="save" class="w-4 h-4"></i>
-                        <span id="submitBtnText">Simpan Dalam Senarai Ubat</span>
-                    </button>
-                    <button type="button" id="cancelEditBtn" onclick="resetForm()" class="hidden bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold py-3 px-4 rounded-xl transition">
+                    <button type="button" onclick="cancelEdit()" class="text-xs font-semibold text-slate-500 hover:text-slate-800 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
                         Batal
                     </button>
                 </div>
-            </form>
+
+                <form id="medForm" onsubmit="handleFormSubmit(event)" class="p-5 space-y-4">
+                    <input type="hidden" id="editMedId" value="">
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="medName" class="block text-sm font-semibold text-slate-700 mb-1">Nama Ubat Pada Label *</label>
+                            <input type="text" id="medName" required placeholder="Cth: Metformin 500mg" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+                        </div>
+                        <div>
+                            <label for="medAlias" class="block text-sm font-semibold text-slate-700 mb-1">Kegunaan / Nama BM</label>
+                            <input type="text" id="medAlias" placeholder="Cth: Ubat Kencing Manis" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+                        </div>
+                    </div>
+
+                    <!-- Mod Kiraan -->
+                    <div class="bg-slate-100 p-1 rounded-xl grid grid-cols-2 gap-1">
+                        <button type="button" id="modeAutoBtn" onclick="setCalcMode('auto')" class="py-2 px-3 rounded-lg text-sm font-semibold bg-white text-teal-800 shadow-sm transition">
+                            Ikut Tarikh & Dos
+                        </button>
+                        <button type="button" id="modeManualBtn" onclick="setCalcMode('manual')" class="py-2 px-3 rounded-lg text-sm font-semibold text-slate-600 transition">
+                            Kira Biji Fizikal
+                        </button>
+                    </div>
+
+                    <!-- Mod Auto -->
+                    <div id="autoCalcFields" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="initialQty" class="block text-sm font-semibold text-slate-700 mb-1">Jumlah Biji Diterima</label>
+                                <input type="number" id="initialQty" min="1" step="1" placeholder="Cth: 90" oninput="updateLivePreview()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+                            </div>
+                            <div>
+                                <label for="startDate" class="block text-sm font-semibold text-slate-700 mb-1">Tarikh Mula Makan</label>
+                                <input type="date" id="startDate" onchange="updateLivePreview()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="dosePerTake" class="block text-sm font-semibold text-slate-700 mb-1">Dos Sekali Makan</label>
+                                <select id="dosePerTake" onchange="updateLivePreview()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+                                    <option value="0.5">½ biji (0.5)</option>
+                                    <option value="1" selected>1 biji</option>
+                                    <option value="1.5">1½ biji (1.5)</option>
+                                    <option value="2">2 biji</option>
+                                    <option value="3">3 biji</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="timesPerDay" class="block text-sm font-semibold text-slate-700 mb-1">Kekerapan Sehari</label>
+                                <select id="timesPerDay" onchange="updateLivePreview()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+                                    <option value="1" selected>1 kali sehari (OD)</option>
+                                    <option value="2">2 kali sehari (BD)</option>
+                                    <option value="3">3 kali sehari (TDS)</option>
+                                    <option value="4">4 kali sehari (QID)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mod Manual (Kira Biji Fizikal / Papan) -->
+                    <div id="manualCalcFields" class="hidden space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="manualStripCount" class="block text-sm font-semibold text-slate-700 mb-1">Bilangan Papan Penuh</label>
+                                <input type="number" id="manualStripCount" min="0" value="0" oninput="updateLivePreview()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+                            </div>
+                            <div>
+                                <label for="pillsPerStrip" class="block text-sm font-semibold text-slate-700 mb-1">Biji Sepapan</label>
+                                <input type="number" id="pillsPerStrip" min="1" value="10" oninput="updateLivePreview()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="manualLoosePills" class="block text-sm font-semibold text-slate-700 mb-1">Biji Lerai Tambahan</label>
+                                <input type="number" id="manualLoosePills" min="0" value="0" oninput="updateLivePreview()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+                            </div>
+                            <div>
+                                <label for="manualDailyDose" class="block text-sm font-semibold text-slate-700 mb-1">Jumlah Biji Makan Sehari</label>
+                                <input type="number" id="manualDailyDose" min="0.5" step="0.5" value="1" oninput="updateLivePreview()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Nota Tambahan -->
+                    <div>
+                        <label for="medNotes" class="block text-sm font-semibold text-slate-700 mb-1">Nota Waktu Makan (Pilihan)</label>
+                        <input type="text" id="medNotes" placeholder="Cth: Selepas makan pagi & malam" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+                    </div>
+
+                    <!-- Pratonton Kiraan -->
+                    <div id="livePreviewBox" class="bg-teal-50 border border-teal-200 rounded-xl p-3.5 text-sm text-teal-900">
+                        Masukkan jumlah biji & tarikh mula untuk melihat anggaran baki.
+                    </div>
+
+                    <button type="submit" class="w-full bg-teal-600 hover:bg-teal-700 active:bg-teal-800 text-white font-bold py-3 px-4 rounded-xl shadow-sm transition">
+                        Simpan Rekod Ubat
+                    </button>
+                </form>
+            </div>
         </section>
 
-        <!-- Senarai Ubat Tersimpan -->
-        <section id="senarai-ubat" class="space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+        <!-- ==========================================
+             TAB 3: RINGKASAN KAUNTER FARMASI & TCA
+             ========================================== -->
+        <section id="tab-farmasi" class="tab-panel hidden space-y-4">
+            <!-- Kad Temujanji TCA -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-3">
                 <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
-                    <span>Senarai Ubat Saya</span>
-                    <span id="medCountBadge" class="bg-teal-100 text-teal-800 text-xs font-bold px-2.5 py-0.5 rounded-full">0</span>
+                    <i data-lucide="calendar-clock" class="w-5 h-5 text-blue-600"></i>
+                    Tarikh Temujanji Hospital (TCA)
                 </h2>
-                <button onclick="loadSampleData()" id="sampleBtn" class="text-xs bg-teal-50 text-teal-700 hover:bg-teal-100 border border-teal-200 px-3 py-1.5 rounded-lg font-semibold transition">
-                    + Muat Senarai 4 Ubat Saya
-                </button>
+                <input type="date" id="tcaDateInput" onchange="saveTcaDate()" class="w-full bg-slate-50 border border-slate-300 text-slate-900 text-base sm:text-sm font-semibold rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <div id="tcaAlertBox" class="hidden p-3.5 rounded-xl text-sm font-medium flex items-start gap-2.5"></div>
             </div>
 
-            <!-- Bekas Senarai Kad Ubat -->
-            <div id="medListContainer" class="space-y-3">
-                <!-- Kad ubat akan dijana oleh JavaScript -->
-            </div>
-
-            <!-- Keadaan Kosong (Empty State) -->
-            <div id="emptyState" class="hidden bg-white rounded-2xl p-8 text-center border border-dashed border-slate-300">
-                <div class="bg-slate-100 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3 text-slate-400">
-                    <i data-lucide="package-open" class="w-6 h-6"></i>
+            <!-- Kad Pratonton Teks Untuk Farmasi -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                        <i data-lucide="file-text" class="w-5 h-5 text-teal-600"></i>
+                        Laporan Baki Untuk Farmasi
+                    </h2>
+                    <button type="button" onclick="copyPharmacyReport()" class="bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl flex items-center gap-1.5">
+                        <i data-lucide="copy" class="w-4 h-4"></i>
+                        <span>Salin Teks</span>
+                    </button>
                 </div>
-                <h3 class="text-sm font-bold text-slate-700">Tiada rekod ubat lagi</h3>
-                <p class="text-xs text-slate-500 mt-1 max-w-xs mx-auto">Masukkan ubat hospital anda di atas supaya mudah tunjuk baki kepada farmasis nanti.</p>
+                <pre id="pharmacyReportPreview" class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs sm:text-sm text-slate-700 whitespace-pre-wrap font-sans leading-relaxed"></pre>
+            </div>
+
+            <!-- Sandaran Data (Backup / Restore) -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-3">
+                <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                    <i data-lucide="database" class="w-5 h-5 text-slate-600"></i>
+                    Sandaran Rekod (Backup)
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-500">Simpan salinan rekod ke fail supaya tidak hilang jika tukar telefon atau padam sejarah pelayar.</p>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" onclick="exportBackup()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span>Muat Turun</span>
+                    </button>
+                    <label class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer">
+                        <i data-lucide="upload" class="w-4 h-4"></i>
+                        <span>Pulih Rekod</span>
+                        <input type="file" accept=".json" onchange="importBackup(event)" class="hidden">
+                    </label>
+                </div>
             </div>
         </section>
 
     </main>
 
-    <!-- Footer -->
-    <footer class="max-w-3xl w-full mx-auto px-4 py-6 text-center text-xs text-slate-400">
-        <p>Data disimpan secara automatik dalam peranti anda. Sila semak semula baki fizikal sebelum pengambilan ubat di kaunter farmasi.</p>
-    </footer>
-
-    <!-- Modal Pengesahan Padam (Gantian confirm()) -->
-    <div id="deleteModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl animate-slide-in">
-            <div class="flex items-center space-x-3 text-rose-600 mb-3">
-                <div class="bg-rose-100 p-2 rounded-full">
-                    <i data-lucide="trash-2" class="w-5 h-5"></i>
-                </div>
-                <h3 class="text-base font-bold text-slate-800">Padam Rekod Ubat?</h3>
-            </div>
-            <p class="text-xs text-slate-600 mb-5">Adakah anda pasti mahu memadam <span id="deleteMedName" class="font-bold text-slate-800"></span> daripada senarai?</p>
-            <div class="flex space-x-3">
-                <button onclick="closeDeleteModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-xs transition">Batal</button>
-                <button id="confirmDeleteBtn" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-semibold rounded-xl text-xs transition">Ya, Padam</button>
-            </div>
+    <!-- Navigasi Bawah Khas Telefon (Mobile Bottom Tab Bar) -->
+    <nav aria-label="Navigasi utama" class="sm:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 shadow-lg z-30">
+        <div class="grid grid-cols-3">
+            <button type="button" onclick="switchTab('senarai')" data-tab-btn="senarai" class="py-2.5 flex flex-col items-center justify-center gap-1 text-xs font-semibold transition">
+                <i data-lucide="list-checks" class="w-5 h-5"></i>
+                <span>Senarai</span>
+            </button>
+            <button type="button" onclick="openNewMedForm()" data-tab-btn="tambah" class="py-2.5 flex flex-col items-center justify-center gap-1 text-xs font-semibold transition">
+                <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                <span>Tambah</span>
+            </button>
+            <button type="button" onclick="switchTab('farmasi')" data-tab-btn="farmasi" class="py-2.5 flex flex-col items-center justify-center gap-1 text-xs font-semibold transition">
+                <i data-lucide="stethoscope" class="w-5 h-5"></i>
+                <span>Kaunter & TCA</span>
+            </button>
         </div>
-    </div>
+    </nav>
 
     <script>
-        // ==========================================
-        // PENGURUSAN STATE & PENYIMPANAN TEMPATAN
-        // ==========================================
-        const STORAGE_KEY = 'kiraubat_medications_v1';
-        const TCA_STORAGE_KEY = 'kiraubat_tca_date_v1';
+        const STORAGE_KEY_MEDS = 'kiraubat_meds_v2';
+        const STORAGE_KEY_TCA = 'kiraubat_tca_v2';
 
-        let medications = [];
-        let currentCalcMode = 'auto'; // 'auto' atau 'manual'
-        let isFormOpen = true;
-        let pendingDeleteId = null;
+        let meds = [];
+        let currentCalcMode = 'auto';
+        let activeTab = 'senarai';
 
-        // ==========================================
-        // FUNGSI UTILITI TARIKH & KIRAAN
-        // ==========================================
-        
-        // Mendapatkan tarikh hari ini dalam format YYYY-MM-DD (waktu tempatan)
-        function getTodayISO() {
+        document.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            setTodayHeader();
+            document.getElementById('startDate').value = getTodayLocalISO();
+            switchTab('senarai');
+            renderAll();
+            lucide.createIcons();
+        });
+
+        function getTodayLocalISO() {
             const now = new Date();
-            const offset = now.getTimezoneOffset() * 60000;
-            return new Date(now.getTime() - offset).toISOString().split('T')[0];
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            const d = String(now.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
         }
 
-        // Format tarikh mesra pengguna (Contoh: 2 Dis 2026)
-        function formatDisplayDate(isoDateStr) {
-            if (!isoDateStr) return '-';
-            const months = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogos', 'Sep', 'Okt', 'Nov', 'Dis'];
-            const parts = isoDateStr.split('-');
-            if (parts.length !== 3) return isoDateStr;
-            const day = parseInt(parts[2], 10);
-            const month = months[parseInt(parts[1], 10) - 1];
-            const year = parts[0];
-            return `${day} ${month} ${year}`;
+        function parseLocalDate(dateStr) {
+            if (!dateStr) return null;
+            const [y, m, d] = dateStr.split('-').map(Number);
+            return new Date(y, m - 1, d);
         }
 
-        // Kira perbezaan hari antara dua tarikh ISO
-        function daysBetween(startIso, endIso) {
-            const d1 = new Date(startIso + 'T00:00:00');
-            const d2 = new Date(endIso + 'T00:00:00');
-            const diffTime = d2 - d1;
-            return Math.max(0, Math.floor(diffTime / (1000 * 60 * 60 * 24)));
+        function formatDisplayDate(dateStr) {
+            const dt = parseLocalDate(dateStr);
+            if (!dt) return '-';
+            return dt.toLocaleDateString('ms-MY', { day: 'numeric', month: 'short', year: 'numeric' });
         }
 
-        // Tambah hari ke tarikh ISO
-        function addDaysToISO(startIso, daysToAdd) {
-            const d = new Date(startIso + 'T00:00:00');
-            d.setDate(d.getDate() + Math.floor(daysToAdd));
-            const offset = d.getTimezoneOffset() * 60000;
-            return new Date(d.getTime() - offset).toISOString().split('T')[0];
+        function escapeHtml(str = '') {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
         }
 
-        // Kira baki semasa untuk satu objek ubat
-        function calculateMedStatus(med) {
-            const today = getTodayISO();
-            const dailyConsumption = parseFloat(med.dosePerTake) * parseFloat(med.freqPerDay);
-            let remainingPills = 0;
+        function setTodayHeader() {
+            const now = new Date();
+            document.getElementById('todayDateBadge').textContent = now.toLocaleDateString('ms-MY', {
+                weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'
+            });
+        }
 
-            if (med.mode === 'auto') {
-                const daysElapsed = daysBetween(med.startDate, today);
-                const pillsUsed = daysElapsed * dailyConsumption;
-                const rawRemaining = parseFloat(med.initialQty) - pillsUsed + parseFloat(med.manualOffset || 0);
-                remainingPills = Math.max(0, Math.round(rawRemaining * 10) / 10);
-            } else {
-                // Mod manual / fizikal: berdasarkan tarikh dikemaskini terakhir
-                const daysSinceUpdate = daysBetween(med.updatedDate || today, today);
-                const pillsUsedSinceUpdate = daysSinceUpdate * dailyConsumption;
-                const rawRemaining = parseFloat(med.recordedPhysicalQty) - pillsUsedSinceUpdate;
-                remainingPills = Math.max(0, Math.round(rawRemaining * 10) / 10);
+        function loadData() {
+            try {
+                const rawMeds = localStorage.getItem(STORAGE_KEY_MEDS);
+                meds = rawMeds ? JSON.parse(rawMeds) : [];
+                const savedTca = localStorage.getItem(STORAGE_KEY_TCA) || '';
+                document.getElementById('tcaDateInput').value = savedTca;
+            } catch (e) {
+                meds = [];
             }
-
-            const daysLeft = dailyConsumption > 0 ? Math.floor(remainingPills / dailyConsumption) : 0;
-            const finishDateISO = addDaysToISO(today, daysLeft);
-
-            return {
-                remainingPills,
-                dailyConsumption,
-                daysLeft,
-                finishDateISO
-            };
         }
 
-        // ==========================================
-        // KAWALAN ANTARAMUKA (UI) & BORANG
-        // ==========================================
-
-        function showToast(message, type = 'success') {
-            const container = document.getElementById('toastContainer');
-            const toast = document.createElement('div');
-            const bgColor = type === 'success' ? 'bg-slate-800 text-white' : 'bg-rose-600 text-white';
-            
-            toast.className = `${bgColor} px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center justify-center space-x-2 animate-slide-in mb-2`;
-            toast.innerHTML = `<span>${message}</span>`;
-            
-            container.appendChild(toast);
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                toast.style.transition = 'opacity 0.3s ease';
-                setTimeout(() => toast.remove(), 300);
-            }, 2800);
+        function saveData() {
+            localStorage.setItem(STORAGE_KEY_MEDS, JSON.stringify(meds));
         }
 
-        // Menu navigasi untuk skrin kecil
-        function setMobileMenu(open) {
-            const menu = document.getElementById('mobileMenu');
-            const btn = document.getElementById('mobileMenuBtn');
-            menu.classList.toggle('hidden', !open);
-            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-            btn.setAttribute('aria-label', open ? 'Tutup menu' : 'Buka menu');
-            document.getElementById('menuIconOpen').classList.toggle('hidden', open);
-            document.getElementById('menuIconClose').classList.toggle('hidden', !open);
-        }
+        function switchTab(tabName) {
+            activeTab = tabName;
+            ['senarai', 'tambah', 'farmasi'].forEach(name => {
+                const panel = document.getElementById(`tab-${name}`);
+                if (panel) panel.classList.toggle('hidden', name !== tabName);
+            });
 
-        function toggleMobileMenu() {
-            setMobileMenu(document.getElementById('mobileMenu').classList.contains('hidden'));
-        }
+            document.querySelectorAll('[data-tab-btn]').forEach(btn => {
+                const isTarget = btn.getAttribute('data-tab-btn') === tabName;
+                if (btn.closest('header')) {
+                    btn.className = isTarget
+                        ? 'flex-1 py-2 px-3 rounded-lg text-sm font-semibold flex items-center justify-center gap-2 bg-white text-teal-900 shadow-sm transition'
+                        : 'flex-1 py-2 px-3 rounded-lg text-sm font-semibold flex items-center justify-center gap-2 text-teal-100 hover:bg-teal-700/60 transition';
+                } else {
+                    btn.className = isTarget
+                        ? 'py-2.5 flex flex-col items-center justify-center gap-1 text-xs font-bold text-teal-700 bg-teal-50/70 transition'
+                        : 'py-2.5 flex flex-col items-center justify-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-800 transition';
+                }
+            });
 
-        function closeMobileMenu() {
-            setMobileMenu(false);
-        }
-
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') closeMobileMenu();
-        });
-
-        document.addEventListener('click', (e) => {
-            const header = document.querySelector('header');
-            if (!document.getElementById('mobileMenu').classList.contains('hidden') && !header.contains(e.target)) {
-                closeMobileMenu();
+            if (tabName === 'farmasi') {
+                updatePharmacyPreview();
             }
-        });
-
-        window.matchMedia('(min-width: 640px)').addEventListener('change', (e) => {
-            if (e.matches) closeMobileMenu();
-        });
-
-        function toggleForm(forceOpen = null) {
-            const form = document.getElementById('medForm');
-            const chevron = document.getElementById('formChevron');
-            isFormOpen = forceOpen !== null ? forceOpen : !isFormOpen;
-            
-            if (isFormOpen) {
-                form.classList.remove('hidden');
-                chevron.style.transform = 'rotate(0deg)';
-            } else {
-                form.classList.add('hidden');
-                chevron.style.transform = 'rotate(-90deg)';
-            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         function setCalcMode(mode) {
             currentCalcMode = mode;
-            const autoBtn = document.getElementById('modeAutoBtn');
-            const manualBtn = document.getElementById('modeManualBtn');
             const autoFields = document.getElementById('autoCalcFields');
             const manualFields = document.getElementById('manualCalcFields');
+            const autoBtn = document.getElementById('modeAutoBtn');
+            const manualBtn = document.getElementById('modeManualBtn');
 
             if (mode === 'auto') {
-                autoBtn.className = 'py-2 px-3 rounded-lg text-xs font-semibold bg-white text-teal-800 shadow-sm transition';
-                manualBtn.className = 'py-2 px-3 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
                 autoFields.classList.remove('hidden');
                 manualFields.classList.add('hidden');
+                autoBtn.className = 'py-2 px-3 rounded-lg text-sm font-semibold bg-white text-teal-800 shadow-sm transition';
+                manualBtn.className = 'py-2 px-3 rounded-lg text-sm font-semibold text-slate-600 transition';
             } else {
-                manualBtn.className = 'py-2 px-3 rounded-lg text-xs font-semibold bg-white text-teal-800 shadow-sm transition';
-                autoBtn.className = 'py-2 px-3 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
-                manualFields.classList.remove('hidden');
                 autoFields.classList.add('hidden');
+                manualFields.classList.remove('hidden');
+                manualBtn.className = 'py-2 px-3 rounded-lg text-sm font-semibold bg-white text-teal-800 shadow-sm transition';
+                autoBtn.className = 'py-2 px-3 rounded-lg text-sm font-semibold text-slate-600 transition';
             }
             updateLivePreview();
         }
 
-        function adjustOffset(delta) {
-            const input = document.getElementById('manualOffset');
-            const currentVal = parseFloat(input.value) || 0;
-            input.value = currentVal + delta;
-            updateLivePreview();
+        function calculateMedStatus(med) {
+            const now = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const msPerDay = 1000 * 60 * 60 * 24;
+
+            if (med.mode === 'manual') {
+                const baseStock = Number(med.manualTotal) || 0;
+                const dailyDose = Number(med.dailyDose) || 1;
+                const recordedDate = parseLocalDate(med.updatedAt || getTodayLocalISO());
+                const daysSinceUpdate = recordedDate ? Math.max(0, Math.floor((today - recordedDate) / msPerDay)) : 0;
+                const remaining = Math.max(0, Number((baseStock - (daysSinceUpdate * dailyDose)).toFixed(1)));
+                const daysLeft = dailyDose > 0 ? Math.floor(remaining / dailyDose) : 0;
+                return { remaining, dailyDose, daysLeft };
+            }
+
+            const initialQty = Number(med.initialQty) || 0;
+            const dosePerTake = Number(med.dosePerTake) || 1;
+            const timesPerDay = Number(med.timesPerDay) || 1;
+            const dailyDose = dosePerTake * timesPerDay;
+            const start = parseLocalDate(med.startDate);
+            const daysElapsed = start ? Math.max(0, Math.floor((today - start) / msPerDay)) : 0;
+            const remaining = Math.max(0, Number((initialQty - (daysElapsed * dailyDose)).toFixed(1)));
+            const daysLeft = dailyDose > 0 ? Math.floor(remaining / dailyDose) : 0;
+
+            return { remaining, dailyDose, daysLeft };
         }
 
         function updateLivePreview() {
-            const today = getTodayISO();
-            let tempMed = {};
-
+            const box = document.getElementById('livePreviewBox');
             if (currentCalcMode === 'auto') {
-                tempMed = {
-                    mode: 'auto',
-                    initialQty: parseFloat(document.getElementById('initialQty').value) || 0,
-                    startDate: document.getElementById('startDate').value || today,
-                    dosePerTake: parseFloat(document.getElementById('dosePerTake').value) || 1,
-                    freqPerDay: parseFloat(document.getElementById('freqPerDay').value) || 1,
-                    manualOffset: parseFloat(document.getElementById('manualOffset').value) || 0
-                };
+                const initialQty = Number(document.getElementById('initialQty').value);
+                const startDate = document.getElementById('startDate').value;
+                const dosePerTake = Number(document.getElementById('dosePerTake').value);
+                const timesPerDay = Number(document.getElementById('timesPerDay').value);
+
+                if (!initialQty || !startDate) {
+                    box.textContent = 'Masukkan jumlah biji & tarikh mula untuk melihat anggaran baki.';
+                    return;
+                }
+                const status = calculateMedStatus({ mode: 'auto', initialQty, startDate, dosePerTake, timesPerDay });
+                box.innerHTML = `Kadar makan: <strong>${status.dailyDose} biji/hari</strong> &bull; Anggaran baki hari ini: <strong>${status.remaining} biji</strong> (cukup untuk <strong>${status.daysLeft} hari</strong>).`;
             } else {
-                const strips = parseInt(document.getElementById('stripCount').value) || 0;
-                const perStrip = parseInt(document.getElementById('pillsPerStrip').value) || 10;
-                const loose = parseFloat(document.getElementById('loosePills').value) || 0;
-                const totalPhysical = (strips * perStrip) + loose;
-
-                tempMed = {
-                    mode: 'manual',
-                    recordedPhysicalQty: totalPhysical,
-                    updatedDate: today,
-                    dosePerTake: parseFloat(document.getElementById('manualDosePerTake').value) || 1,
-                    freqPerDay: parseFloat(document.getElementById('manualFreqPerDay').value) || 1
-                };
-            }
-
-            const status = calculateMedStatus(tempMed);
-            document.getElementById('previewRemainingPills').textContent = status.remainingPills;
-            document.getElementById('previewDaysLeft').textContent = `${status.daysLeft} hari`;
-            document.getElementById('previewFinishDate').textContent = status.remainingPills > 0 
-                ? `Habis: ${formatDisplayDate(status.finishDateISO)}` 
-                : 'Stok habis';
-
-            // Papar anggaran papan jika mod auto
-            const stripBadge = document.getElementById('previewStrips');
-            if (status.remainingPills >= 10) {
-                const estStrips = Math.floor(status.remainingPills / 10);
-                const rem = status.remainingPills % 10;
-                stripBadge.textContent = `≈ ${estStrips} papan` + (rem > 0 ? ` + ${rem} biji` : '');
-                stripBadge.classList.remove('hidden');
-            } else {
-                stripBadge.classList.add('hidden');
+                const strips = Number(document.getElementById('manualStripCount').value) || 0;
+                const perStrip = Number(document.getElementById('pillsPerStrip').value) || 0;
+                const loose = Number(document.getElementById('manualLoosePills').value) || 0;
+                const dailyDose = Number(document.getElementById('manualDailyDose').value) || 1;
+                const total = (strips * perStrip) + loose;
+                const daysLeft = dailyDose > 0 ? Math.floor(total / dailyDose) : 0;
+                box.innerHTML = `Jumlah stok fizikal: <strong>${total} biji</strong> &bull; Cukup untuk anggaran <strong>${daysLeft} hari</strong>.`;
             }
         }
 
-        // ==========================================
-        // OPERASI CRUD (TAMBAH, KEMASKINI, PADAM)
-        // ==========================================
+        function openNewMedForm() {
+            document.getElementById('medForm').reset();
+            document.getElementById('editMedId').value = '';
+            document.getElementById('formHeaderTitle').textContent = 'Tambah Ubat Baru';
+            document.getElementById('desktopTabAddLabel').textContent = 'Tambah Ubat';
+            document.getElementById('startDate').value = getTodayLocalISO();
+            setCalcMode('auto');
+            switchTab('tambah');
+        }
+
+        function cancelEdit() {
+            document.getElementById('medForm').reset();
+            document.getElementById('editMedId').value = '';
+            document.getElementById('desktopTabAddLabel').textContent = 'Tambah Ubat';
+            switchTab('senarai');
+        }
 
         function handleFormSubmit(e) {
             e.preventDefault();
-            const nameInput = document.getElementById('medName').value.trim();
-            const aliasInput = document.getElementById('medAlias').value.trim();
-            if (!nameInput) return;
-
             const editId = document.getElementById('editMedId').value;
-            const today = getTodayISO();
-            let medData = {
-                id: editId || 'med_' + Date.now(),
-                name: nameInput,
-                alias: aliasInput,
-                mode: currentCalcMode
+            const name = document.getElementById('medName').value.trim();
+            const alias = document.getElementById('medAlias').value.trim();
+            const notes = document.getElementById('medNotes').value.trim();
+
+            if (!name) return;
+
+            let medObj = {
+                id: editId || String(Date.now()),
+                name,
+                alias,
+                notes,
+                mode: currentCalcMode,
+                updatedAt: getTodayLocalISO()
             };
 
             if (currentCalcMode === 'auto') {
-                const initQty = parseFloat(document.getElementById('initialQty').value);
-                if (!initQty || initQty <= 0) {
-                    showToast('Sila masukkan jumlah biji ubat yang diterima.', 'error');
+                const initialQty = Number(document.getElementById('initialQty').value);
+                const startDate = document.getElementById('startDate').value;
+                if (!initialQty || !startDate) {
+                    showToast('Sila isi jumlah biji dan tarikh mula makan.');
                     return;
                 }
-                medData.initialQty = initQty;
-                medData.startDate = document.getElementById('startDate').value || today;
-                medData.dosePerTake = parseFloat(document.getElementById('dosePerTake').value);
-                medData.freqPerDay = parseFloat(document.getElementById('freqPerDay').value);
-                medData.manualOffset = parseFloat(document.getElementById('manualOffset').value) || 0;
+                medObj.initialQty = initialQty;
+                medObj.startDate = startDate;
+                medObj.dosePerTake = Number(document.getElementById('dosePerTake').value);
+                medObj.timesPerDay = Number(document.getElementById('timesPerDay').value);
             } else {
-                const strips = parseInt(document.getElementById('stripCount').value) || 0;
-                const perStrip = parseInt(document.getElementById('pillsPerStrip').value) || 10;
-                const loose = parseFloat(document.getElementById('loosePills').value) || 0;
-                const totalPhysical = (strips * perStrip) + loose;
-
-                medData.recordedPhysicalQty = totalPhysical;
-                medData.stripInfo = { strips, perStrip, loose };
-                medData.updatedDate = today;
-                medData.dosePerTake = parseFloat(document.getElementById('manualDosePerTake').value);
-                medData.freqPerDay = parseFloat(document.getElementById('manualFreqPerDay').value);
+                const strips = Number(document.getElementById('manualStripCount').value) || 0;
+                const perStrip = Number(document.getElementById('pillsPerStrip').value) || 0;
+                const loose = Number(document.getElementById('manualLoosePills').value) || 0;
+                medObj.manualTotal = (strips * perStrip) + loose;
+                medObj.dailyDose = Number(document.getElementById('manualDailyDose').value) || 1;
             }
 
             if (editId) {
-                const idx = medications.findIndex(m => m.id === editId);
-                if (idx !== -1) medications[idx] = medData;
-                showToast('Rekod ubat berjaya dikemaskini!');
+                const idx = meds.findIndex(m => m.id === editId);
+                if (idx !== -1) meds[idx] = medObj;
+                showToast('Rekod ubat dikemaskini.');
             } else {
-                medications.unshift(medData);
-                showToast('Ubat berjaya ditambah ke senarai!');
+                meds.unshift(medObj);
+                showToast('Ubat baru disimpan.');
             }
 
-            saveMedications();
-            resetForm();
-            renderMedications();
+            saveData();
+            renderAll();
+            cancelEdit();
         }
 
-        function editMedication(id) {
-            const med = medications.find(m => m.id === id);
+        function editMed(id) {
+            const med = meds.find(m => m.id === id);
             if (!med) return;
 
-            toggleForm(true);
             document.getElementById('editMedId').value = med.id;
             document.getElementById('medName').value = med.name;
             document.getElementById('medAlias').value = med.alias || '';
+            document.getElementById('medNotes').value = med.notes || '';
             document.getElementById('formHeaderTitle').textContent = 'Kemaskini Rekod Ubat';
-            document.getElementById('submitBtnText').textContent = 'Simpan Perubahan';
-            document.getElementById('cancelEditBtn').classList.remove('hidden');
+            document.getElementById('desktopTabAddLabel').textContent = 'Edit Ubat';
 
-            setCalcMode(med.mode || 'auto');
-
-            if (med.mode === 'auto') {
+            if (med.mode === 'manual') {
+                const status = calculateMedStatus(med);
+                setCalcMode('manual');
+                document.getElementById('manualStripCount').value = 0;
+                document.getElementById('pillsPerStrip').value = 10;
+                document.getElementById('manualLoosePills').value = status.remaining;
+                document.getElementById('manualDailyDose').value = med.dailyDose || 1;
+            } else {
+                setCalcMode('auto');
                 document.getElementById('initialQty').value = med.initialQty;
                 document.getElementById('startDate').value = med.startDate;
-                document.getElementById('dosePerTake').value = med.dosePerTake;
-                document.getElementById('freqPerDay').value = med.freqPerDay;
-                document.getElementById('manualOffset').value = med.manualOffset || 0;
-            } else {
-                const status = calculateMedStatus(med);
-                const perStrip = med.stripInfo?.perStrip || 10;
-                document.getElementById('stripCount').value = Math.floor(status.remainingPills / perStrip);
-                document.getElementById('pillsPerStrip').value = perStrip;
-                document.getElementById('loosePills').value = status.remainingPills % perStrip;
-                document.getElementById('manualDosePerTake').value = med.dosePerTake;
-                document.getElementById('manualFreqPerDay').value = med.freqPerDay;
+                document.getElementById('dosePerTake').value = String(med.dosePerTake);
+                document.getElementById('timesPerDay').value = String(med.timesPerDay);
             }
 
             updateLivePreview();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            switchTab('tambah');
         }
 
-        function resetForm() {
-            document.getElementById('medForm').reset();
-            document.getElementById('editMedId').value = '';
-            document.getElementById('startDate').value = getTodayISO();
-            document.getElementById('manualOffset').value = 0;
-            document.getElementById('formHeaderTitle').textContent = 'Tambah / Kira Ubat Baru';
-            document.getElementById('submitBtnText').textContent = 'Simpan Dalam Senarai Ubat';
-            document.getElementById('cancelEditBtn').classList.add('hidden');
-            setCalcMode('auto');
-            updateLivePreview();
-        }
-
-        // Pelarasan pantas (+1 / -1 biji) terus dari kad senarai
-        function quickAdjustMed(id, delta) {
-            const med = medications.find(m => m.id === id);
+        function refillMed(id) {
+            const med = meds.find(m => m.id === id);
             if (!med) return;
-
-            if (med.mode === 'auto') {
-                med.manualOffset = (parseFloat(med.manualOffset) || 0) + delta;
-            } else {
-                const currentStatus = calculateMedStatus(med);
-                med.recordedPhysicalQty = Math.max(0, currentStatus.remainingPills + delta);
-                med.updatedDate = getTodayISO();
-            }
-
-            saveMedications();
-            renderMedications();
-            showToast(`Baki ${med.name} dilaraskan (${delta > 0 ? '+' : ''}${delta} biji)`);
-        }
-
-        // Modal Padam
-        function promptDeleteMed(id) {
-            const med = medications.find(m => m.id === id);
-            if (!med) return;
-            pendingDeleteId = id;
-            document.getElementById('deleteMedName').textContent = med.name;
-            document.getElementById('deleteModal').classList.remove('hidden');
-        }
-
-        function closeDeleteModal() {
-            pendingDeleteId = null;
-            document.getElementById('deleteModal').classList.add('hidden');
-        }
-
-        document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
-            if (pendingDeleteId) {
-                medications = medications.filter(m => m.id !== pendingDeleteId);
-                saveMedications();
-                renderMedications();
-                showToast('Rekod ubat telah dipadam.');
-                closeDeleteModal();
-            }
-        });
-
-        // ==========================================
-        // PAPARAN SENARAI & LAPORAN FARMASI
-        // ==========================================
-
-        function renderMedications() {
-            const container = document.getElementById('medListContainer');
-            const emptyState = document.getElementById('emptyState');
-            const sampleBtn = document.getElementById('sampleBtn');
-            
-            document.getElementById('medCountBadge').textContent = medications.length;
-            document.getElementById('statTotalMeds').textContent = medications.length;
-
-            if (medications.length === 0) {
-                container.innerHTML = '';
-                emptyState.classList.remove('hidden');
-                sampleBtn.classList.remove('hidden');
-                document.getElementById('statLowStock').textContent = '0';
-                updateTcaBanner();
+            const qtyStr = prompt(`Masukkan jumlah biji baru diterima untuk ${med.name}:`, med.initialQty || 30);
+            if (qtyStr === null) return;
+            const added = Number(qtyStr);
+            if (Number.isNaN(added) || added <= 0) {
+                showToast('Jumlah tidak sah.');
                 return;
             }
 
-            emptyState.classList.add('hidden');
-            sampleBtn.classList.add('hidden');
-            container.innerHTML = '';
+            const status = calculateMedStatus(med);
+            if (med.mode === 'manual') {
+                med.manualTotal = status.remaining + added;
+                med.updatedAt = getTodayLocalISO();
+            } else {
+                med.initialQty = status.remaining + added;
+                med.startDate = getTodayLocalISO();
+            }
 
-            let lowStockCount = 0;
+            saveData();
+            renderAll();
+            showToast(`Stok ${med.name} ditambah (+${added} biji).`);
+        }
 
-            medications.forEach(med => {
-                const status = calculateMedStatus(med);
-                if (status.daysLeft <= 7) lowStockCount++;
+        function deleteMed(id) {
+            const med = meds.find(m => m.id === id);
+            if (!med) return;
+            if (!confirm(`Padam rekod "${med.name}"?`)) return;
+            meds = meds.filter(m => m.id !== id);
+            saveData();
+            renderAll();
+            showToast('Rekod dipadam.');
+        }
 
-                // Warna status berdasarkan baki hari
-                let statusColor = 'bg-emerald-100 text-emerald-800 border-emerald-200';
-                let statusText = 'Stok Mencukupi';
-                if (status.remainingPills === 0) {
-                    statusColor = 'bg-rose-100 text-rose-800 border-rose-200';
-                    statusText = 'Stok Habis';
-                } else if (status.daysLeft <= 7) {
-                    statusColor = 'bg-amber-100 text-amber-800 border-amber-200';
-                    statusText = 'Hampir Habis';
-                }
+        function renderAll() {
+            renderMedList();
+            updateTcaBanner();
+            updatePharmacyPreview();
+            lucide.createIcons();
+        }
 
-                const freqLabel = med.freqPerDay == 0.5 ? 'Selang sehari' : `${med.freqPerDay}x sehari`;
-                const aliasBadge = med.alias ? `<span class="text-xs font-medium text-teal-700 bg-teal-50 border border-teal-100 px-2 py-0.5 rounded-md">${escapeHTML(med.alias)}</span>` : '';
+        function renderMedList() {
+            const container = document.getElementById('medListContainer');
+            const query = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+            const filter = document.getElementById('filterStatus').value;
 
-                const card = document.createElement('div');
-                card.className = 'bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/90 hover:border-teal-300 transition animate-slide-in';
-                card.innerHTML = `
+            let lowCount = 0;
+            const enriched = meds.map(m => {
+                const status = calculateMedStatus(m);
+                if (status.daysLeft <= 7) lowCount++;
+                return { ...m, status };
+            });
+
+            document.getElementById('statTotalMeds').textContent = meds.length;
+            document.getElementById('statLowStock').textContent = lowCount;
+
+            const filtered = enriched.filter(item => {
+                const matchText = item.name.toLowerCase().includes(query) || (item.alias || '').toLowerCase().includes(query);
+                if (!matchText) return false;
+                if (filter === 'low') return item.status.daysLeft <= 7;
+                if (filter === 'empty') return item.status.remaining <= 0;
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl p-8 text-center border border-slate-200/80 space-y-2">
+                        <p class="text-base font-semibold text-slate-700">Tiada rekod ubat ditemui</p>
+                        <p class="text-sm text-slate-500">Tekan butang <strong>Tambah</strong> untuk mula merekod ubat hospital.</p>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(item => {
+                const { remaining, dailyDose, daysLeft } = item.status;
+                const isCritical = daysLeft <= 7;
+                const badgeClass = remaining <= 0
+                    ? 'bg-red-100 text-red-800 border-red-200'
+                    : isCritical
+                        ? 'bg-amber-100 text-amber-900 border-amber-200'
+                        : 'bg-emerald-50 text-emerald-800 border-emerald-200';
+                const badgeLabel = remaining <= 0 ? 'Stok Habis' : `Baki ~${daysLeft} hari`;
+
+                return `
+                <article class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
                     <div class="flex items-start justify-between gap-2">
                         <div class="min-w-0">
-                            <div class="flex items-center gap-2 flex-wrap">
-                                <h3 class="text-base font-bold text-slate-900 break-words min-w-0">${escapeHTML(med.name)}</h3>
-                                ${aliasBadge}
-                                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${statusColor}">${statusText}</span>
-                            </div>
-                            <p class="text-xs text-slate-500 mt-1">
-                                Dos: <span class="font-semibold text-slate-700">${med.dosePerTake} biji</span> • ${freqLabel} (${status.dailyConsumption} biji/hari)
-                            </p>
+                            <h3 class="text-base font-bold text-slate-900 break-words">${escapeHtml(item.name)}</h3>
+                            ${item.alias ? `<p class="text-xs sm:text-sm text-slate-500">${escapeHtml(item.alias)}</p>` : ''}
                         </div>
-                        <div class="flex items-center space-x-1 shrink-0">
-                            <button onclick="editMedication('${med.id}')" title="Ubah" aria-label="Ubah ${escapeHTML(med.name)}" class="p-2 text-slate-400 hover:text-teal-600 hover:bg-teal-50 rounded-xl transition">
-                                <i data-lucide="edit-3" class="w-4 h-4"></i>
-                            </button>
-                            <button onclick="promptDeleteMed('${med.id}')" title="Padam" aria-label="Padam ${escapeHTML(med.name)}" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition">
-                                <i data-lucide="trash-2" class="w-4 h-4"></i>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Paparan Besar Baki Ubat (Untuk Tunjuk Dekat Farmasis) -->
-                    <div class="mt-4 bg-slate-50 rounded-xl p-3.5 border border-slate-100 flex flex-wrap items-center justify-between gap-3">
-                        <div>
-                            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block">Baki Tinggal</span>
-                            <div class="flex items-baseline space-x-1.5 mt-0.5">
-                                <span class="text-2xl sm:text-3xl font-extrabold text-teal-800">${status.remainingPills}</span>
-                                <span class="text-xs font-bold text-slate-600">biji</span>
-                            </div>
-                        </div>
-
-                        <div class="text-right ml-auto">
-                            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block">Tempoh Baki</span>
-                            <span class="text-sm font-bold text-slate-800 block mt-0.5">${status.daysLeft} hari lagi</span>
-                            <span class="text-[11px] text-slate-500 block">Sehingga ${formatDisplayDate(status.finishDateISO)}</span>
-                        </div>
-                    </div>
-
-                    <!-- Kawalan Pantas Baki -->
-                    <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
-                        <span class="text-slate-400">
-                            ${med.mode === 'auto' ? `Mula: ${formatDisplayDate(med.startDate)} (${med.initialQty} biji)` : 'Kiraan stok fizikal'}
+                        <span class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-full border ${badgeClass}">
+                            ${badgeLabel}
                         </span>
-                        <div class="flex items-center space-x-1.5 ml-auto">
-                            <span class="text-slate-500 mr-1">Laras:</span>
-                            <button onclick="quickAdjustMed('${med.id}', -1)" class="px-2.5 py-1 bg-slate-100 hover:bg-rose-100 hover:text-rose-700 font-bold rounded-lg text-slate-700 transition">-1</button>
-                            <button onclick="quickAdjustMed('${med.id}', 1)" class="px-2.5 py-1 bg-slate-100 hover:bg-emerald-100 hover:text-emerald-700 font-bold rounded-lg text-slate-700 transition">+1</button>
+                    </div>
+
+                    <div class="bg-slate-50 rounded-xl p-3 flex items-center justify-between text-sm">
+                        <div>
+                            <span class="text-slate-500 text-xs block">Baki Semasa</span>
+                            <span class="text-lg font-extrabold text-slate-900">${remaining} biji</span>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-slate-500 text-xs block">Dos Harian</span>
+                            <span class="font-semibold text-slate-700">${dailyDose} biji / hari</span>
                         </div>
                     </div>
-                `;
-                container.appendChild(card);
-            });
 
-            document.getElementById('statLowStock').textContent = lowStockCount;
+                    ${item.notes ? `<p class="text-xs sm:text-sm text-slate-600 bg-blue-50/60 px-3 py-2 rounded-lg">${escapeHtml(item.notes)}</p>` : ''}
+
+                    <div class="grid grid-cols-3 gap-2 pt-1">
+                        <button type="button" onclick="refillMed('${item.id}')" class="bg-teal-50 hover:bg-teal-100 text-teal-800 text-xs sm:text-sm font-semibold py-2 px-2 rounded-xl flex items-center justify-center gap-1 transition">
+                            <i data-lucide="package-plus" class="w-4 h-4"></i>
+                            <span>Tambah Stok</span>
+                        </button>
+                        <button type="button" onclick="editMed('${item.id}')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold py-2 px-2 rounded-xl flex items-center justify-center gap-1 transition">
+                            <i data-lucide="pencil" class="w-4 h-4"></i>
+                            <span>Edit</span>
+                        </button>
+                        <button type="button" onclick="deleteMed('${item.id}')" class="bg-red-50 hover:bg-red-100 text-red-700 text-xs sm:text-sm font-semibold py-2 px-2 rounded-xl flex items-center justify-center gap-1 transition">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            <span>Padam</span>
+                        </button>
+                    </div>
+                </article>`;
+            }).join('');
+
             lucide.createIcons();
-            updateTcaBanner();
-        }
-
-        // Semakan baki ubat berbanding Tarikh Temujanji (TCA)
-        function updateTcaBanner() {
-            const tcaDate = document.getElementById('tcaDateInput').value;
-            const alertBox = document.getElementById('tcaAlertBox');
-            
-            if (!tcaDate || medications.length === 0) {
-                alertBox.classList.add('hidden');
-                return;
-            }
-
-            const today = getTodayISO();
-            const daysUntilTca = daysBetween(today, tcaDate);
-
-            if (tcaDate < today) {
-                alertBox.className = 'mt-3 p-3 rounded-xl text-xs font-medium flex items-start gap-2 bg-slate-100 text-slate-600';
-                alertBox.innerHTML = `<i data-lucide="calendar" class="w-4 h-4 shrink-0 mt-0.5"></i><span>Tarikh TCA yang dipilih sudah lepas. Sila kemaskini tarikh temujanji baharu.</span>`;
-                alertBox.classList.remove('hidden');
-                lucide.createIcons();
-                return;
-            }
-
-            // Cari ubat yang tidak cukup sehingga tarikh TCA
-            const shortMeds = medications.filter(med => {
-                const status = calculateMedStatus(med);
-                return status.daysLeft < daysUntilTca;
-            });
-
-            if (shortMeds.length > 0) {
-                const names = shortMeds.map(m => m.alias ? `${m.name} (${m.alias})` : m.name).join(', ');
-                alertBox.className = 'mt-3 p-3 rounded-xl text-xs font-medium flex items-start gap-2 bg-rose-50 border border-rose-200 text-rose-800';
-                alertBox.innerHTML = `<i data-lucide="alert-triangle" class="w-4 h-4 text-rose-600 shrink-0 mt-0.5"></i><div><strong>Perhatian (${daysUntilTca} hari lagi ke TCA):</strong> Stok <u>${escapeHTML(names)}</u> tidak mencukupi sehingga tarikh temujanji.</div>`;
-            } else {
-                alertBox.className = 'mt-3 p-3 rounded-xl text-xs font-medium flex items-start gap-2 bg-emerald-50 border border-emerald-200 text-emerald-800';
-                alertBox.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i><div><strong>Stok Mencukupi:</strong> Semua ubat mencukupi sehingga tarikh temujanji (${daysUntilTca} hari lagi).</div>`;
-            }
-
-            alertBox.classList.remove('hidden');
-            lucide.createIcons();
-        }
-
-        // Salin laporan ringkas untuk ditunjuk/WhatsApp kepada ahli farmasi
-        function copyPharmacyReport() {
-            if (medications.length === 0) {
-                showToast('Tiada senarai ubat untuk disalin.', 'error');
-                return;
-            }
-
-            const todayFormatted = formatDisplayDate(getTodayISO());
-            const tcaDate = document.getElementById('tcaDateInput').value;
-            let report = `📋 *SENARAI BAKI UBAT (${todayFormatted})*\n`;
-            if (tcaDate) {
-                report += `📅 Tarikh TCA: ${formatDisplayDate(tcaDate)}\n`;
-            }
-            report += `------------------------\n`;
-
-            medications.forEach((med, idx) => {
-                const status = calculateMedStatus(med);
-                const fullName = med.alias ? `${med.name} (${med.alias})` : med.name;
-                report += `${idx + 1}. *${fullName}*\n`;
-                report += `   • Baki: *${status.remainingPills} biji* (cukup ${status.daysLeft} hari)\n`;
-                report += `   • Dos: ${med.dosePerTake} biji x ${med.freqPerDay}x sehari\n`;
-            });
-
-            // Menggunakan kaedah textarea + execCommand('copy') yang serasi dengan sekatan iFrame
-            const textArea = document.createElement('textarea');
-            textArea.value = report;
-            textArea.style.position = 'fixed';
-            textArea.style.left = '-9999px';
-            document.body.appendChild(textArea);
-            textArea.select();
-            
-            try {
-                document.execCommand('copy');
-                showToast('Senarai baki ubat disalin! Sedia ditunjuk kepada farmasis.');
-            } catch (err) {
-                showToast('Gagal menyalin teks.', 'error');
-            }
-            document.body.removeChild(textArea);
-        }
-
-        // ==========================================
-        // PENYIMPANAN & DATA CONTOH
-        // ==========================================
-
-        function saveMedications() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(medications));
-            } catch (e) {
-                console.error('Gagal menyimpan data ke localStorage:', e);
-            }
         }
 
         function saveTcaDate() {
             const val = document.getElementById('tcaDateInput').value;
-            localStorage.setItem(TCA_STORAGE_KEY, val);
+            localStorage.setItem(STORAGE_KEY_TCA, val);
             updateTcaBanner();
+            updatePharmacyPreview();
+            showToast('Tarikh TCA disimpan.');
         }
 
-        function loadSampleData() {
-            const today = getTodayISO();
+        function updateTcaBanner() {
+            const box = document.getElementById('tcaAlertBox');
+            const tcaVal = document.getElementById('tcaDateInput').value;
+            if (!tcaVal) {
+                box.classList.add('hidden');
+                return;
+            }
+            const tcaDate = parseLocalDate(tcaVal);
+            const now = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const diffDays = Math.ceil((tcaDate - today) / (1000 * 60 * 60 * 24));
 
-            medications = [
-                {
-                    id: 'med_perindopril',
-                    name: 'Perindopril 8mg',
-                    alias: 'Tekanan darah tinggi (1 biji setiap hari)',
-                    mode: 'auto',
-                    initialQty: 30,
-                    startDate: today,
-                    dosePerTake: 1,
-                    freqPerDay: 1,
-                    manualOffset: 0
-                },
-                {
-                    id: 'med_aspirin',
-                    name: 'Acetylsalicylic/glycine 100/45mg',
-                    alias: 'Cairkan darah (1 biji setiap pagi)',
-                    mode: 'auto',
-                    initialQty: 40,
-                    startDate: today,
-                    dosePerTake: 1,
-                    freqPerDay: 1,
-                    manualOffset: 0
-                },
-                {
-                    id: 'med_diltiazem',
-                    name: 'Diltiazem HCl 30mg tab',
-                    alias: 'Angina (2 biji 2x sehari)',
-                    mode: 'auto',
-                    initialQty: 120,
-                    startDate: today,
-                    dosePerTake: 2,
-                    freqPerDay: 2,
-                    manualOffset: 0
-                },
-                {
-                    id: 'med_atorvastatin',
-                    name: 'Atorvastatin 40mg tab',
-                    alias: 'Tahap kolesterol tinggi (1 biji setiap malam)',
-                    mode: 'auto',
-                    initialQty: 40,
-                    startDate: today,
-                    dosePerTake: 1,
-                    freqPerDay: 1,
-                    manualOffset: 0
-                }
+            box.classList.remove('hidden');
+            if (diffDays < 0) {
+                box.className = 'p-3.5 rounded-xl text-sm font-medium bg-red-50 text-red-800 border border-red-200';
+                box.textContent = `Tarikh TCA (${formatDisplayDate(tcaVal)}) telah lepas ${Math.abs(diffDays)} hari.`;
+            } else if (diffDays === 0) {
+                box.className = 'p-3.5 rounded-xl text-sm font-medium bg-amber-50 text-amber-900 border border-amber-200';
+                box.textContent = `Temujanji TCA adalah HARI INI (${formatDisplayDate(tcaVal)}).`;
+            } else {
+                box.className = 'p-3.5 rounded-xl text-sm font-medium bg-blue-50 text-blue-900 border border-blue-200';
+                box.textContent = `Baki ${diffDays} hari lagi sebelum tarikh TCA (${formatDisplayDate(tcaVal)}).`;
+            }
+        }
+
+        function buildPharmacyReportText() {
+            const tcaVal = document.getElementById('tcaDateInput').value;
+            const lines = [
+                `SENARAI BAKI UBAT (${formatDisplayDate(getTodayLocalISO())})`,
+                tcaVal ? `Tarikh TCA: ${formatDisplayDate(tcaVal)}` : 'Tarikh TCA: Belum ditetapkan',
+                '--------------------------------'
             ];
 
-            saveMedications();
-            renderMedications();
-            showToast('Senarai 4 ubat anda telah dimuatkan!');
-        }
-
-        function escapeHTML(str) {
-            const div = document.createElement('div');
-            div.textContent = str;
-            return div.innerHTML;
-        }
-
-        // ==========================================
-        // INISIALISASI APLIKASI
-        // ==========================================
-        window.addEventListener('DOMContentLoaded', () => {
-            const today = getTodayISO();
-            document.getElementById('todayDateBadge').textContent = `Hari ini: ${formatDisplayDate(today)}`;
-            document.getElementById('startDate').value = today;
-
-            // Muat turun data tersimpan
-            try {
-                const savedMeds = localStorage.getItem(STORAGE_KEY);
-                if (savedMeds) {
-                    medications = JSON.parse(savedMeds);
-                }
-
-                const savedTca = localStorage.getItem(TCA_STORAGE_KEY);
-                if (savedTca) document.getElementById('tcaDateInput').value = savedTca;
-            } catch (e) {
-                console.error('Ralat memuatkan data:', e);
-            }
-
-            // Muat senarai 4 ubat pengguna secara automatik jika senarai masih kosong
-            if (medications.length === 0) {
-                loadSampleData();
+            if (meds.length === 0) {
+                lines.push('Tiada rekod ubat.');
             } else {
-                renderMedications();
+                meds.forEach((m, i) => {
+                    const st = calculateMedStatus(m);
+                    lines.push(`${i + 1}. ${m.name}${m.alias ? ` (${m.alias})` : ''}`);
+                    lines.push(`   Baki: ${st.remaining} biji (~${st.daysLeft} hari) | Dos: ${st.dailyDose} biji/hari`);
+                });
             }
+            return lines.join('\n');
+        }
 
-            updateLivePreview();
-            lucide.createIcons();
-        });
+        function updatePharmacyPreview() {
+            const el = document.getElementById('pharmacyReportPreview');
+            if (el) el.textContent = buildPharmacyReportText();
+        }
+
+        function copyPharmacyReport() {
+            const text = buildPharmacyReportText();
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text)
+                    .then(() => showToast('Laporan disalin! Boleh tampal di WhatsApp atau tunjuk di farmasi.'))
+                    .catch(() => fallbackCopy(text));
+            } else {
+                fallbackCopy(text);
+            }
+        }
+
+        function fallbackCopy(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('Laporan disalin ke papan keratan.');
+        }
+
+        function exportBackup() {
+            const payload = {
+                exportedAt: new Date().toISOString(),
+                tca: localStorage.getItem(STORAGE_KEY_TCA) || '',
+                meds
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `rekod-ubat-${getTodayLocalISO()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Fail sandaran dimuat turun.');
+        }
+
+        function importBackup(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (Array.isArray(data.meds)) {
+                        meds = data.meds;
+                        saveData();
+                        if (typeof data.tca === 'string') {
+                            localStorage.setItem(STORAGE_KEY_TCA, data.tca);
+                            document.getElementById('tcaDateInput').value = data.tca;
+                        }
+                        renderAll();
+                        showToast('Rekod berjaya dipulihkan.');
+                    } else {
+                        showToast('Format fail tidak sah.');
+                    }
+                } catch {
+                    showToast('Gagal membaca fail sandaran.');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function showToast(message) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg text-center mb-2 transition-opacity duration-300';
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 2600);
+        }
     </script>
 </body>
 </html>
